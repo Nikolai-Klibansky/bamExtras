@@ -28,7 +28,7 @@
 #' When subsetting eq.series or pr.series, this option can
 #' substantially decrease rdat file size, without affecting precision of reference
 #' point calculations. This is particularly helpful for the MCBE runs.
-#' @param unlink_dir_bam Should \code{dir_bam} be deleted after this function is run?
+#' @param unlink_dir_bam Should \code{dir_bam} be unlinked (deleted) after this function is run?
 #' @param admb_options Character string pasted to fileName to build \code{run_command} when running BAM with \code{shell(run_command)}. See \href{https://www.admb-project.org/docs/refcards/admb-additional-reference-card.pdf}{ADMB reference card} for more options.
 #' (i.e. \code{run_command <- paste(fileName, admb_options)})
 #' @param admb2r_obj Character string containing admb2r C++ code, which is written with \code{base::writeLines} to \code{dir_bam}

@@ -20,8 +20,9 @@ Depends:
     R (>= 3.4.1)
 Imports:
     abind,
+    ggplot2,
     measurements,
-	msm,
+    msm,
     stringr
 Suggests:
   knitr,
