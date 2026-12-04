@@ -1,7 +1,7 @@
 #' Plot results from Beaufort Assessment Model
 #'
 #' A generic plotting function that calls plotting functions from FishGraph and bamExtras.
-#' @param spp bam output rdat object
+#' @param spp bam output `rdat` object
 #' @param graphics.type from FishGraph help: 'a vector of graphics file types to which graphics are saved. When NULL, no plots are saved.'
 #' @param draft 'modifies plots for use in a report. When FALSE main titles are omitted.' ([see FishGraph help files][FishGraph::Bound.vec.plots])
 #' @param use.color 'plots are made in grayscale when FALSE' ([see FishGraph help files][FishGraph::Bound.vec.plots])
