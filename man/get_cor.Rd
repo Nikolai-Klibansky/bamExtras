@@ -5,10 +5,12 @@
 \title{Get output of ADMB \code{cor} file and create r data frame
 Get output of ADMB \code{cor} file and create r data frame, and compute CV for each parameter.}
 \usage{
-get_cor(cor_file, return_type = "data")
+get_cor(cor_file, cor_obj = NULL, return_type = "data")
 }
 \arguments{
 \item{cor_file}{Path to \code{cor} file, including \code{cor} file name}
+
+\item{cor_obj}{\code{cor} file read in as a character vector with \code{readLines(con=cor_file)}}
 
 \item{return_type}{If set to "data", the function will just return the main data matrix from the cor file. If set to "all", the function will also return the logarithm of the determinant of the hessian as log_det_hessian.}
 }

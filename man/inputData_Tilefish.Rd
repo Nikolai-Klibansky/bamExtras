@@ -5,7 +5,7 @@
 \alias{inputData_Tilefish}
 \title{Raw input data: South Atlantic Tilefish (SEDAR 66)}
 \format{
-An object of class \code{"list"}
+An object of class \code{list}
 \describe{
 \item{acomp.cH}{Age composition data for the commercial handline fleet}
 \item{acomp.cL}{Age composition data for the commercial longline fleet}

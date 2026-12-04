@@ -35,7 +35,7 @@ plot_bam(
 )
 }
 \arguments{
-\item{spp}{bam output rdat object}
+\item{spp}{bam output \code{rdat} object}
 
 \item{graphics.type}{from FishGraph help: 'a vector of graphics file types to which graphics are saved. When NULL, no plots are saved.'}
 

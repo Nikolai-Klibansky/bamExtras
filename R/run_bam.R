@@ -1,50 +1,50 @@
 #' Run bam model
 #'
-#' Creates a folder in a directory \code{dir_bam} to write BAM files including model-specific files
-#' (.dat, .tpl, and .cxx) a standard \code{admb2r.cpp} file stored in \code{bamExtras}, and a standard
-#' but customizable \code{cleanup.bat} file. Model-specific files are supplied by the user in any one of several different ways
-#' (see Arguments). It temporarily changes the working directory to \code{dir_bam}
+#' Creates a folder in a directory `dir_bam` to write BAM files including model-specific files
+#' (.dat, .tpl, and .cxx) a standard `admb2r.cpp` file stored in `bamExtras`, and a standard
+#' but customizable `cleanup.bat` file. Model-specific files are supplied by the user in any one of several different ways
+#' (see Arguments). It temporarily changes the working directory to `dir_bam`
 #' then calls a shell script to run the BAM model, and changes the working directory back to the previous path.
 #' The function invisibly returns the bam file objects (indicated by return_obj) in a list.
-#' @param CommonName Common name of species associated with dat, tpl, and cxx files
+#' @param CommonName Common name of species associated with dat, `tpl`, and `cxx` files
 #' @param fileName Name given to BAM files, not including file extensions.
 #' @param dir_bam Name of directory to write BAM files to, relative to the working directory.
-#' @param bam Output of \code{bam2r}.
-#' @param dat_file dat file path
-#' @param tpl_file tpl file path
-#' @param cxx_file cxx file path
-#' @param exe_file exe file path. If you specify only exe_file and dat_file or dat_obj,
+#' @param bam Output of \code{\link[bamExtras]{bam2r}}.
+#' @param dat_file `dat` file path
+#' @param tpl_file `tpl` file path
+#' @param cxx_file `cxx` file path
+#' @param exe_file `exe` file path. If you specify only `exe_file` and `dat_file` or `dat_obj`,
 #' the function will copy the executable and will not try to compile bam. It will just
-#' run teh executable with the dat file you give it. This option is used with
-#' run_MCBE.
-#' @param dat_obj dat file read in as a character vector with readLines(con=dat_file)
-#' @param tpl_obj tpl file read in as a character vector with readLines(con=tpl_file)
-#' @param cxx_obj cxx file read in as a character vector with readLines(con=cxx_file)
+#' run the executable with the `dat` file you give it. This option is used with
+#' \code{\link[bamExtras]{run_MCBE}}.
+#' @param dat_obj `dat` file read in as a character vector with `readLines(con=dat_file)`
+#' @param tpl_obj `tpl` file read in as a character vector with `readLines(con=tpl_file)`
+#' @param cxx_obj `cxx` file read in as a character vector with `readLines(con=cxx_file)`
 #' @param standardize Should \code{\link[bamExtras]{standardize_bam}} be run by the function before running the BAM
 #' @param subset_rdat list of rdat objects to subset in different ways. For eq.series and pr.series
-#' specify number of evenly spaced values to retain. For t.series specify a series
+#' specify number of evenly spaced values to retain. For `t.series` specify a series
 #' of years to retain, either as a numeric vector, or as a character string that will be
-#' evaluated as code internally with \code{eval(parse(text=my_string))}.
-#' When subsetting eq.series or pr.series, this option can
-#' substantially decrease rdat file size, without affecting precision of reference
+#' evaluated as code internally with `eval(parse(text=my_string))`.
+#' When subsetting `eq.series` or `pr.series`, this option can
+#' substantially decrease `rdat` file size, without affecting precision of reference
 #' point calculations. This is particularly helpful for the MCBE runs.
-#' @param unlink_dir_bam Should \code{dir_bam} be unlinked (deleted) after this function is run?
-#' @param admb_options Character string pasted to fileName to build \code{run_command} when running BAM with \code{shell(run_command)}. See \href{https://www.admb-project.org/docs/refcards/admb-additional-reference-card.pdf}{ADMB reference card} for more options.
-#' (i.e. \code{run_command <- paste(fileName, admb_options)})
-#' @param admb2r_obj Character string containing admb2r C++ code, which is written with \code{base::writeLines} to \code{dir_bam}
-#' @param cleanup List object written to \code{cleanup.bat} file in \code{dir_bam}.
-#' @param run_cleanup Should the \code{cleanup.bat} be run?
+#' @param unlink_dir_bam Should `dir_bam` be unlinked (deleted) after this function is run?
+#' @param admb_options Character string pasted to fileName to build `run_command` when running BAM with `shell(run_command)`. See \href{https://www.admb-project.org/docs/refcards/admb-additional-reference-card.pdf}{ADMB reference card} for more options.
+#' (i.e. `run_command <- paste(fileName, admb_options)`)
+#' @param admb2r_obj Character string containing `admb2r` C++ code, which is written with \code{\link[base]{writeLines}} to `dir_bam`
+#' @param cleanup List object written to `cleanup.bat` file in `dir_bam`.
+#' @param run_cleanup Should the `cleanup.bat` be run?
 #' @param return_obj names of objects to return from the function. May include one or more
 #' of the following values which refer to ADMB file extensions:
-#' \code{dat}, \code{tpl}, \code{cxx}, \code{rdat} or \code{par}. These files will be
-#' read with \code{readLines} and passed to the result as character vectors. May
-#' also include \code{admb} which returns a list of basic run results including
-#' \code{lk_total} (total likelihood), \code{grad_max} (maximum gradient), and
-#' \code{file_names} (list of file names in \code{dir_bam} after running
+#' `dat`, `tpl`, `cxx`, `rdat` or `par`. These files will be
+#' read with \code{\link[base]{readLines}} and passed to the result as character vectors. May
+#' also include `admb` which returns a list of basic run results including
+#' `lk_total` (total likelihood), `grad_max` (maximum gradient), and
+#' `file_names` (list of file names in `dir_bam` after running
 #' \code{\link[base]{shell}}).
 #' Character vector. If NULL, all objects are returned.
 #' @keywords bam stock assessment fisheries
-#' @returns See \code{return_obj}
+#' @returns See `return_obj`
 #' @export
 #' @examples
 #' \dontrun{

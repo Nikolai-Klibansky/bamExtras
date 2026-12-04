@@ -30,39 +30,39 @@ run_bam(
 )
 }
 \arguments{
-\item{CommonName}{Common name of species associated with dat, tpl, and cxx files}
+\item{CommonName}{Common name of species associated with dat, \code{tpl}, and \code{cxx} files}
 
 \item{fileName}{Name given to BAM files, not including file extensions.}
 
 \item{dir_bam}{Name of directory to write BAM files to, relative to the working directory.}
 
-\item{bam}{Output of \code{bam2r}.}
+\item{bam}{Output of \code{\link[bamExtras]{bam2r}}.}
 
-\item{dat_file}{dat file path}
+\item{dat_file}{\code{dat} file path}
 
-\item{tpl_file}{tpl file path}
+\item{tpl_file}{\code{tpl} file path}
 
-\item{cxx_file}{cxx file path}
+\item{cxx_file}{\code{cxx} file path}
 
-\item{exe_file}{exe file path. If you specify only exe_file and dat_file or dat_obj,
+\item{exe_file}{\code{exe} file path. If you specify only \code{exe_file} and \code{dat_file} or \code{dat_obj},
 the function will copy the executable and will not try to compile bam. It will just
-run teh executable with the dat file you give it. This option is used with
-run_MCBE.}
+run the executable with the \code{dat} file you give it. This option is used with
+\code{\link[bamExtras]{run_MCBE}}.}
 
-\item{dat_obj}{dat file read in as a character vector with readLines(con=dat_file)}
+\item{dat_obj}{\code{dat} file read in as a character vector with \code{readLines(con=dat_file)}}
 
-\item{tpl_obj}{tpl file read in as a character vector with readLines(con=tpl_file)}
+\item{tpl_obj}{\code{tpl} file read in as a character vector with \code{readLines(con=tpl_file)}}
 
-\item{cxx_obj}{cxx file read in as a character vector with readLines(con=cxx_file)}
+\item{cxx_obj}{\code{cxx} file read in as a character vector with \code{readLines(con=cxx_file)}}
 
 \item{standardize}{Should \code{\link[bamExtras]{standardize_bam}} be run by the function before running the BAM}
 
 \item{subset_rdat}{list of rdat objects to subset in different ways. For eq.series and pr.series
-specify number of evenly spaced values to retain. For t.series specify a series
+specify number of evenly spaced values to retain. For \code{t.series} specify a series
 of years to retain, either as a numeric vector, or as a character string that will be
 evaluated as code internally with \code{eval(parse(text=my_string))}.
-When subsetting eq.series or pr.series, this option can
-substantially decrease rdat file size, without affecting precision of reference
+When subsetting \code{eq.series} or \code{pr.series}, this option can
+substantially decrease \code{rdat} file size, without affecting precision of reference
 point calculations. This is particularly helpful for the MCBE runs.}
 
 \item{unlink_dir_bam}{Should \code{dir_bam} be unlinked (deleted) after this function is run?}
@@ -70,7 +70,7 @@ point calculations. This is particularly helpful for the MCBE runs.}
 \item{admb_options}{Character string pasted to fileName to build \code{run_command} when running BAM with \code{shell(run_command)}. See \href{https://www.admb-project.org/docs/refcards/admb-additional-reference-card.pdf}{ADMB reference card} for more options.
 (i.e. \code{run_command <- paste(fileName, admb_options)})}
 
-\item{admb2r_obj}{Character string containing admb2r C++ code, which is written with \code{base::writeLines} to \code{dir_bam}}
+\item{admb2r_obj}{Character string containing \code{admb2r} C++ code, which is written with \code{\link[base]{writeLines}} to \code{dir_bam}}
 
 \item{cleanup}{List object written to \code{cleanup.bat} file in \code{dir_bam}.}
 
@@ -79,7 +79,7 @@ point calculations. This is particularly helpful for the MCBE runs.}
 \item{return_obj}{names of objects to return from the function. May include one or more
 of the following values which refer to ADMB file extensions:
 \code{dat}, \code{tpl}, \code{cxx}, \code{rdat} or \code{par}. These files will be
-read with \code{readLines} and passed to the result as character vectors. May
+read with \code{\link[base]{readLines}} and passed to the result as character vectors. May
 also include \code{admb} which returns a list of basic run results including
 \code{lk_total} (total likelihood), \code{grad_max} (maximum gradient), and
 \code{file_names} (list of file names in \code{dir_bam} after running

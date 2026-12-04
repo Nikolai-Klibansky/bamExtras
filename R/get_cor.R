@@ -2,6 +2,7 @@
 
 #' Get output of ADMB `cor` file and create r data frame, and compute CV for each parameter.
 #' @param cor_file Path to `cor` file, including `cor` file name
+#' @param cor_obj `cor` file read in as a character vector with `readLines(con=cor_file)`
 #' @param return_type If set to "data", the function will just return the main data matrix from the cor file. If set to "all", the function will also return the logarithm of the determinant of the hessian as log_det_hessian.
 #' @returns Data frame of ADMB `cor` file, or list of `data` and `log_det_hessian` objects.
 #' @keywords bam stock assessment fisheries
@@ -11,9 +12,11 @@
 #' \dontrun{
 #' }
 #'
-get_cor <- function(cor_file, return_type="data"){
-  bam_cor <- readLines(con=cor_file)
-    a <- bam_cor
+get_cor <- function(cor_file, cor_obj=NULL, return_type="data"){
+  if(is.null(cor_obj)){
+  cor_obj <- readLines(con=cor_file)
+  }
+    a <- cor_obj
     b <- stringr::str_squish(a) # remove leading and trailing whitespace, and reduce internal whitespace to single space
     # Get the logarithm of the determinant of the hessian
     log_det_hessian <- as.numeric(strsplit(b[1]," = ")[[1]][2])
@@ -26,7 +29,7 @@ get_cor <- function(cor_file, return_type="data"){
       M_cor[i,1:length(vals_i)] <- vals_i
     }
     data <- as.data.frame(M_cor)
-    
+
     # Convert most columns to numeric values
     cor_columnnames_numeric <- cor_columnnames[cor_columnnames!="name"]
     for(col_i in cor_columnnames_numeric){
@@ -41,4 +44,4 @@ get_cor <- function(cor_file, return_type="data"){
     out <- list("data"=data,"log_det_hessian"=log_det_hessian)
   }
   return(out)
-}  
+}

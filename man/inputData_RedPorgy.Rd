@@ -5,7 +5,7 @@
 \alias{inputData_RedPorgy}
 \title{Raw input data: South Atlantic Red Porgy (SEDAR 60)}
 \format{
-An object of class \code{"list"}
+An object of class \code{list}
 \describe{
 \item{acomp.c.hal}{Age composition data for the commercial handline fleet}
 \item{acomp.hb}{Age composition data for the recreational headboat fleet}
