@@ -2,6 +2,7 @@
 #'
 #' A generic plotting function that calls plotting functions from FishGraph and bamExtras.
 #' @param spp bam output `rdat` object
+#' @param dir_fig File path to move figures to (optional). By default, FishGraph plots will first be saved to a folder in the current working directory named `spp-figs` (because the bam output object is named `spp` and `FishGraph:::FGSavePlot` appends `-figs`.  If `dir_fig=NULL` figures will remain in `spp-figs`. Specifying `dir_fig` allows you to copy `spp-figs` to another folder with a longer file path. If `dir_fig` does not exist, it will be created.
 #' @param graphics.type from FishGraph help: 'a vector of graphics file types to which graphics are saved. When NULL, no plots are saved.'
 #' @param draft 'modifies plots for use in a report. When FALSE main titles are omitted.' ([see FishGraph help files][FishGraph::Bound.vec.plots])
 #' @param use.color 'plots are made in grayscale when FALSE' ([see FishGraph help files][FishGraph::Bound.vec.plots])
@@ -59,6 +60,7 @@
 #' }
 
 plot_bam <- function(spp=NULL,
+                     dir_fig=NULL,
                      graphics.type="pdf", # NULL (no quotes) for no plots saved; other options: "pdf", "wmf", "eps"
                      draft=FALSE, # draft type
                      use.color=TRUE,   # color type
@@ -85,6 +87,14 @@ plot_bam <- function(spp=NULL,
                      StockRec.plots.args = list()
                      )
                      {
+
+  if(!is.null(dir_fig)){
+    if(!dir.exists(dir_fig)) {
+      dir.create(dir_fig)
+      message(paste("Created directory:",dir_fig))
+    }
+  }
+
 
 library(FishGraph)
   FGPlot_args_user <- FGPlot_args
@@ -202,15 +212,6 @@ if(is.null(years_plot)){
   if(windows_call){do.call(windows,args=windows_args$Cohort)}
   plot_fn("Cohort.plots")
 
-  # if(!is.null(Cohort.plots.args)){
-  #   cat("\nRunning Cohort.plots\n")
-  #   # only include args that are in the function formals
-  #   FGPlot_args_Cohort <- FGPlot_args[names(FGPlot_args)%in%names(formals(Cohort.plots))]
-  #   tryCatch(expr=do.call(FishGraph::Cohort.plots,c(FGPlot_args_Cohort,Cohort.plots.args)),
-  #            error = function(e) {message(paste("Error in Cohort.plots:",e))}
-  #   )
-  # }
-
   ### EQ ###
   if(windows_call){do.call(windows,args=windows_args$Eq)}
   plot_fn("Eq.plots")
@@ -257,4 +258,10 @@ if(is.null(years_plot)){
 
   graphics.off()
 
+  ### move plots to dir_fig
+  if(!is.null(dir_fig)){
+  file.copy(from=file.path("spp-figs",list.files("spp-figs")),
+            to=dir_fig,recursive = TRUE)
+  unlink("spp-figs", recursive=T)
+  }
 }

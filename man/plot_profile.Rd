@@ -6,10 +6,10 @@
 \usage{
 plot_profile(
   sim_summary,
-  nm_par = "steep",
+  nm_par,
   nm_obj = c("parms", "parm.cons"),
   like_pattern = "^lk.",
-  like_groups = c("L", "D", "U", "lenc", "agec", "SR"),
+  like_groups = c("L", "D", "U", "lenc", "agec", "SR", "total"),
   like_shift = "min_par",
   like_exclude = c("lk.unwgt.data", "lk.Nage.init", "lk.fullF", "lk.Ftune", "lk.SRearly",
     "lk.SRend"),
@@ -28,12 +28,12 @@ plot_profile(
 \arguments{
 \item{sim_summary}{Output object from summarize_MCBE}
 
-\item{nm_par}{Name of parameter to plot profile}
+\item{nm_par}{Name of parameter to plot profile (e.g. "steep") matching an object specified by \code{nm_obj}}
 
-\item{nm_obj}{Name of object where par should be found in sim_summary. By default,
-plot_profile will look in parms and parm.cons and use the first instance of nm_par it finds.
-It works with data frames in sim_summary like parms and is programmed to work
-with parm.cons as a special case, but may not work with other objects within sim_summary.}
+\item{nm_obj}{Name of object where \code{nm_par} should be found in \code{sim_summary}. By default,
+plot_profile will look in \code{parms} and \code{parm.con}s and use the first instance of \code{nm_par} it finds.
+It works with data frames in sim_summary like \code{parms} and is programmed to work
+with \code{parm.cons} as a special case, but may not work with other objects within \code{sim_summary}.}
 
 \item{like_pattern}{pattern to use to identify likelihood components from \code{like} object in sim_summary.
 Internally, the function uses \code{grepl} to identify names in \code{like}. The default "^lk."
@@ -69,7 +69,7 @@ columns not in like_prop_exclude.}
 
 \item{par_val_ref}{reference value to add to profile plots (e.g. parameter value from base model)}
 
-\item{col_sub}{Specify colors to substitute for colors in the ungrouped profile plot.
+\item{col_sub}{Specify colors to substitute for colors in the ungrouped or grouped profile plot.
 named vector where the names match the names match the names in the plot legend.}
 }
 \description{

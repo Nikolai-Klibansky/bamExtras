@@ -28,6 +28,7 @@ run_MCBE(
  }),
   par_default = list(cv_U = 0.2, cv_L = 0.05, cv_D = 0.05),
   standardize = TRUE,
+  ncores = NULL,
   nsim = 11,
   sclim = list(),
   sclim_gen = c(0.9, 1.1),
@@ -46,7 +47,6 @@ run_MCBE(
     "runif(nsim,sclim_gen[1],sclim_gen[1])"),
   repro_sim = list(P_repro = 0.1, nagecfishage = 10, plot_fits = FALSE),
   fix_par = c(),
-  ncores = NULL,
   ndigits = 4,
   unlink_dir_bam_base = FALSE,
   unlink_dir_bam_sim = FALSE,
@@ -96,6 +96,8 @@ run_MCBE(
 
 \item{standardize}{Should \code{\link[bamExtras]{standardize_bam}} be run by the function before running the BAM?}
 
+\item{ncores}{number of cores to use for parallel processing}
+
 \item{nsim}{number of simulations to run}
 
 \item{sclim}{Optional list of scalars for computing point parameter limits. By default, limits are (generically) computed using sclim_gen. Numeric vectors of length 2, usually centered around 1. e.g. sclim = list(M_constant=c(0.9,1.1), steep=(c(0.8,1.2))). Note that if M_constant is not available in the base model output, sclim$M_constant values will be used to scale M at age.}
@@ -109,8 +111,6 @@ run_MCBE(
 \item{repro_sim}{List of settings to be used to simulate reproductive data sets. Set to NULL to shut it off. \code{P_repro} defines the proportion of age comps for which reproductive data are available.  \code{nagecfishage} is the assumed number of age samples per age, used only if age comp data is not found in BAM.}
 
 \item{fix_par}{Optional character vector of parameter names to fix in the simulations using tpl init object names with a phase setting (e.g. "set_M_constant", "set_steep"). This is mostly used for running sensitivities and parameter profiles. Note that this has no effect on the base model.}
-
-\item{ncores}{number of cores to use for parallel processing}
 
 \item{ndigits}{number of digits to round simulated values to}
 

@@ -22,6 +22,7 @@
 #' @param tpl_obj tpl object. (e.g. file read in as a character vector with readLines(con=tpl_file))
 #' @param cxx_obj cxx object. (e.g. file read in as a character vector with readLines(con=cxx_file))
 #' @param rdat_base_obj rdat_base object. (e.g. file read in as list with dget(file=rdat_base_file))
+#' @param ncores number of cores to use for parallel processing
 #' @param nsim number of simulations to run
 #' @param data_sim list for supplying optional data not available in input data or rdat (e.g. cvs for simulating time series of landings, discards, and cpue). Can be provided either as a function that will be applied internally to cvs used for fitting in BAM and a data frame where rows represent model years (styr:endyr) and columns represent fleets. Column names need to be fleet abbreviations matching the fleet abbreviations used in the tpl (e.g. cHL, rHB)
 #' @param par_default list for supplying default values for particular parameters to use if values cannot be found by in the usual locations (e.g. if a time series of landings does not have a corresponding time series of cvs, the default cv_L will be used)
@@ -33,7 +34,6 @@
 #' @param repro_sim List of settings to be used to simulate reproductive data sets. Set to NULL to shut it off. \code{P_repro} defines the proportion of age comps for which reproductive data are available.  \code{nagecfishage} is the assumed number of age samples per age, used only if age comp data is not found in BAM.
 #' @param fix_par Optional character vector of parameter names to fix in the simulations using tpl init object names with a phase setting (e.g. "set_M_constant", "set_steep"). This is mostly used for running sensitivities and parameter profiles. Note that this has no effect on the base model.
 #' @param subset_rdat  Subset objects in sim rdat files. Value should be a list of the object names and either a numeric value indicating how many evenly spaced rows to include in the subset of a matrix, or NULL to set the object to NULL
-#' @param ncores number of cores to use for parallel processing
 #' @param ndigits number of digits to round simulated values to
 #' @param unlink_dir_bam_base Should dir_bam_base be deleted after this function is run?
 #' @param unlink_dir_bam_sim  Should dir_bam_sim be deleted after this function is run?
@@ -141,6 +141,8 @@ run_MCBE <- function(CommonName = NULL,
                                         cv_L=0.05,
                                         cv_D=0.05),
                      standardize=TRUE,
+                     # parallel=TRUE, # Right now it has to be in parallel
+                     ncores=NULL,
                      nsim=11,
                      sclim = list(),
                      sclim_gen = c(0.9,1.1),
@@ -167,8 +169,6 @@ run_MCBE <- function(CommonName = NULL,
                                      plot_fits = FALSE
                                      ),
                      fix_par = c(),
-                     # parallel=TRUE, # Right now it has to be in parallel
-                     ncores=NULL,
                      ndigits=4,
                      unlink_dir_bam_base=FALSE,
                      unlink_dir_bam_sim=FALSE,

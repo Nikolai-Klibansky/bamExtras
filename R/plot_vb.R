@@ -6,11 +6,15 @@
 #' @param col_line Color of fitted lines
 #' @param lwd Line width of fitted lines
 #' @param nbins_hex Number of bins when `plot_type = hex`, passed to the `bins` argument of \code{\link[ggplot2]{geom_hex}}.
-#' @param col_hex_palette Name of color palette to used to set colors of hexagons when `plot_type = hex`, passed to the `options` argument of \code{\link[ggplot2]{scale_fill_viridis_c}}.
-#' @param col_hex_alpha Alpha value used to set transparency of colors of hexagons when `plot_type = hex`, passed to the `alpha` argument of \code{\link[ggplot2]{scale_fill_viridis_c}}.
+#' @param col_hex_palette Name of color palette to used to set colors of hexagons when `plot_type = hex`, passed to the `options` argument of \code{\link[ggplot2]{scale_fill_viridis_b}}.
+#' @param col_hex_alpha Alpha value used to set transparency of colors of hexagons when `plot_type = hex`, passed to the `alpha` argument of \code{\link[ggplot2]{scale_fill_viridis_b}}.
+#' @param col_hex_nbreaks Number of breaks to use when setting colors of hexagons when `plot_type = hex`, passed to the `n.breaks` argument of \code{\link[ggplot2]{scale_fill_viridis_b}}.
 #' @param xlab X-axis label
 #' @param ylab Y-axis label
-#' @param main Main plot title
+#' @param title Plot title
+#' @param subtitle Plot subtitle
+#' @param xlim Set range of x-axis to plot
+#' @param ylim Set range of y-axis to plot
 #' @returns Draws a plot in the active device. When `plot_type = hex`, the function invisibly returns the standard ggplot output object.
 #' @keywords bam stock assessment fisheries
 #' @author Nikolai Klibansky
@@ -31,6 +35,8 @@
 #' # When plot_type="hex", you can also use standard ggplot coding to modify the plot further
 #' p <- plot_vb(vb_out,plot_type="hex")
 #' p + theme_dark() # Change the theme if you like that sort of thing.
+#' # Change color palette scale
+#' p + scale_fill_viridis_c(option = "magma"))
 #' }
 #'
 
@@ -43,16 +49,21 @@ plot_vb <- function(run_vb_out,
                     nbins_hex=50,
                     col_hex_palette="plasma",
                     col_hex_alpha=0.7,
+                    col_hex_nbreaks=9,
                     xlab="age",
                     ylab="length (mm)",
-                    main="von Bertalanffy growth model fit"){
+                    title="von Bertalanffy growth model fit",
+                    subtitle="",
+                    xlim=NULL,
+                    ylim=NULL){
   ob <- run_vb_out$data_ob
   pr <- run_vb_out$data_pr
 
   # scatterplot with point size to indicate inverse weights
   if(plot_type=="scatter"){
     plot(ob$age,ob$length,cex=scale_points+ob[,4]/max(ob[,4]),col=col_points,pch=16,
-         xlab=xlab,ylab=ylab,main=main)
+         xlab=xlab,ylab=ylab,main=title,
+         xlim=xlim,ylim=ylim)
     points(pr$age,pr$len,type="l",   lty=1,lwd=lwd,col=col_line)
     points(pr$age,pr$len_lo,type="l",lty=2,lwd=lwd,col=col_line)
     points(pr$age,pr$len_up,type="l",lty=2,lwd=lwd,col=col_line)
@@ -60,16 +71,18 @@ plot_vb <- function(run_vb_out,
     # hexplots showing density of points
     ggplot2::ggplot() +
       ggplot2::geom_hex(data=ob, ggplot2::aes(x = age, y = length), bins = nbins_hex) +
-      ggplot2::scale_fill_viridis_c(option = col_hex_palette,alpha=col_hex_alpha) +
+      ggplot2::scale_fill_viridis_b(option = col_hex_palette,alpha=col_hex_alpha,n.breaks=col_hex_nbreaks) +
       ggplot2::geom_line(data = pr, ggplot2::aes(x = age, y = len),
                          color = col_line, linewidth = lwd) +
       ggplot2::geom_line(data = pr, ggplot2::aes(x = age, y = len_lo),
                          color = col_line, linewidth = lwd,linetype = "dashed") +
       ggplot2::geom_line(data = pr, ggplot2::aes(x = age, y = len_up),
                          color = col_line, linewidth = lwd,linetype = "dashed") +
+      ggplot2::coord_cartesian(xlim=xlim, ylim=ylim) +
       ggplot2::theme_minimal() +
       ggplot2::labs(
-        title = main,
+        title = title,
+        subtitle = subtitle,
         x = xlab,
         y = ylab
       )

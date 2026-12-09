@@ -6,6 +6,7 @@
 \usage{
 plot_bam(
   spp = NULL,
+  dir_fig = NULL,
   graphics.type = "pdf",
   draft = FALSE,
   use.color = TRUE,
@@ -36,6 +37,8 @@ plot_bam(
 }
 \arguments{
 \item{spp}{bam output \code{rdat} object}
+
+\item{dir_fig}{File path to move figures to (optional). By default, FishGraph plots will first be saved to a folder in the current working directory named \code{spp-figs} (because the bam output object is named \code{spp} and \code{FishGraph:::FGSavePlot} appends \code{-figs}.  If \code{dir_fig=NULL} figures will remain in \code{spp-figs}. Specifying \code{dir_fig} allows you to copy \code{spp-figs} to another folder with a longer file path. If \code{dir_fig} does not exist, it will be created.}
 
 \item{graphics.type}{from FishGraph help: 'a vector of graphics file types to which graphics are saved. When NULL, no plots are saved.'}
 

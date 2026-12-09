@@ -1,11 +1,11 @@
 #' Plot results from MCBE parameter profile analysis
 #'
 #' @param sim_summary Output object from summarize_MCBE
-#' @param nm_par Name of parameter to plot profile
-#' @param nm_obj Name of object where par should be found in sim_summary. By default,
-#' plot_profile will look in parms and parm.cons and use the first instance of nm_par it finds.
-#' It works with data frames in sim_summary like parms and is programmed to work
-#' with parm.cons as a special case, but may not work with other objects within sim_summary.
+#' @param nm_par Name of parameter to plot profile (e.g. "steep") matching an object specified by `nm_obj`
+#' @param nm_obj Name of object where `nm_par` should be found in `sim_summary`. By default,
+#' plot_profile will look in `parms` and `parm.con`s and use the first instance of `nm_par` it finds.
+#' It works with data frames in sim_summary like `parms` and is programmed to work
+#' with `parm.cons` as a special case, but may not work with other objects within `sim_summary`.
 #' @param like_pattern pattern to use to identify likelihood components from \code{like} object in sim_summary.
 #' Internally, the function uses \code{grepl} to identify names in \code{like}. The default "^lk."
 #' uses regular expression to identify all likelihood components.
@@ -27,7 +27,7 @@
 #' columns not in like_prop_exclude.
 #' @param filter_info list of ranges used to filter out sim runs. set to NULL to retain all results.
 #' @param par_val_ref reference value to add to profile plots (e.g. parameter value from base model)
-#' @param col_sub Specify colors to substitute for colors in the ungrouped profile plot.
+#' @param col_sub Specify colors to substitute for colors in the ungrouped or grouped profile plot.
 #'  named vector where the names match the names match the names in the plot legend.
 #'
 #' @keywords bam MCBE stock assessment fisheries
@@ -37,10 +37,10 @@
 #' }
 
 plot_profile <- function(sim_summary,
-                         nm_par="steep",
+                         nm_par,
                          nm_obj=c("parms","parm.cons"),
                          like_pattern = "^lk.",
-                         like_groups = c("L","D","U","lenc","agec","SR"),
+                         like_groups = c("L","D","U","lenc","agec","SR","total"),
                          like_shift = "min_par",
                          like_exclude = c("lk.unwgt.data","lk.Nage.init","lk.fullF","lk.Ftune","lk.SRearly","lk.SRend"),
                          like_exclude_stacked = c("lk.total","lk.unwgt.data"),
@@ -116,7 +116,6 @@ nm_lk <- colnames(y_plot)
 yg <- ydg <- yd2g <- matrix(NA,nrow=nrow(y),ncol=length(like_groups),dimnames=list(rownames(y),like_groups))
 
 for(i in like_groups){
-  # lki <- paste0(like_pattern,i)
   lki <- paste0("^lk.",i)
   yg[,i] <- rowSums(y[,grepl(lki,dimnames(y)[[2]]),drop=FALSE])
 }
@@ -128,6 +127,7 @@ yg_plot <- switch(like_shift,
                  min_par=ydg,
                  min=yd2g
 )
+nm_lkg <- colnames(yg_plot)
 
 yglong <- local({
   a <- yg[,!dimnames(yg)[[2]]%in%like_exclude_stacked]
@@ -160,7 +160,8 @@ if(!is.null(par_val_ref)){abline(v=par_val_ref,lwd=2,lty=2)}
 legend("top",legend=nm_lk,col=maa$col,lty=maa$lty,lwd=maa$lwd,ncol=ceiling(ncol(y_plot)/10),bty="n")
 
 # Plot grouped components
-colg <- rainbow(ncol(yg_plot),start=0,end=0.8)
+colg <- setNames(rainbow(ncol(yg_plot),start=0,end=0.8),nm_lkg)
+colg[names(col_sub)] <- col_sub
 
 mag_user <- matplot_args_group
 mag_default <- list(type="l",xlab=nm_par,ylab=ylab,lty=1,lwd=2,col=colg)

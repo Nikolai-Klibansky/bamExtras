@@ -140,10 +140,10 @@ run_vb <- function(vb_dat_obj=vb_dat_GrayTriggerfish,
   shell(run_command)
 
   par_obj <- readLines(fileName_par)
-  npar <- as.numeric(gsub("^.*# Number of parameters = (.*) Objective.*$","\\1",par_obj[1]))
+  n_par <- as.numeric(gsub("^.*# Number of parameters = (.*) Objective.*$","\\1",par_obj[1]))
   lk_total <- as.numeric(gsub("^.*Objective function value = (.*)  Maximum.*$","\\1",par_obj[1]))
   grad_max <- as.numeric(gsub("^.*component = ","\\1",par_obj[1]))
-  aic <- 2*npar + 2*lk_total
+  aic <- 2*n_par + 2*lk_total
 
   get_cor_out <- get_cor(paste0(fileName,".cor"),return_type = "all")
   write.csv(x=get_cor_out$data,file="vb_results.csv",row.names = FALSE)
@@ -190,9 +190,12 @@ run_vb <- function(vb_dat_obj=vb_dat_GrayTriggerfish,
            data_pr=data_pr,
            grad_max=grad_max,
            par=par_est,
-           npar=npar,
+           n_par=n_par,
+           n_obs=init$nobs,
            lk_total=lk_total,
            AIC=aic
                 )
+  out$results <- as.data.frame(c(out[c("grad_max","n_par","n_obs","lk_total","AIC")],out$par))
+
   invisible(out)
 }

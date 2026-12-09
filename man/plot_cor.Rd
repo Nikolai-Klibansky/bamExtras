@@ -38,16 +38,16 @@ The function divides the output of the \code{cor} file into non-dev parameters (
 \dontrun{
 rdat_BlSB <- run_bam("BlackSeaBass",unlink_dir_bam=FALSE)$rdat
 data_cor <- get_cor(file.path("bam_BlSB","bam.cor"),return_type="data")
-out <- plot_cor(data_cor,spp=spp)
+out <- plot_cor(data_cor,spp=rdat_BlSB)
 # Take at look at some of the cor file results
 head(out$data_cor[,1:7])
 # Focus on the non dev parameters
 head(out$data_cor[is.na(out$data_cor$dev_x),1:7])
 
 # Don't plot pdfs
-plot_cor(data_cor,spp=spp,graphics_type = "")
+plot_cor(data_cor,spp=rdat_BlSB,graphics_type = "")
 # Don't plot pdfs and only draw cor plots
-plot_cor(data_cor,spp=spp,graphics_type = "",plot_groups = "cor")
+plot_cor(data_cor,spp=rdat_BlSB,graphics_type = "",plot_groups = "cor")
 }
 
 }

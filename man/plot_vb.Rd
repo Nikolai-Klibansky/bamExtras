@@ -14,9 +14,13 @@ plot_vb(
   nbins_hex = 50,
   col_hex_palette = "plasma",
   col_hex_alpha = 0.7,
+  col_hex_nbreaks = 9,
   xlab = "age",
   ylab = "length (mm)",
-  main = "von Bertalanffy growth model fit"
+  title = "von Bertalanffy growth model fit",
+  subtitle = "",
+  xlim = NULL,
+  ylim = NULL
 )
 }
 \arguments{
@@ -34,15 +38,23 @@ plot_vb(
 
 \item{nbins_hex}{Number of bins when \code{plot_type = hex}, passed to the \code{bins} argument of \code{\link[ggplot2]{geom_hex}}.}
 
-\item{col_hex_palette}{Name of color palette to used to set colors of hexagons when \code{plot_type = hex}, passed to the \code{options} argument of \code{\link[ggplot2]{scale_fill_viridis_c}}.}
+\item{col_hex_palette}{Name of color palette to used to set colors of hexagons when \code{plot_type = hex}, passed to the \code{options} argument of \code{\link[ggplot2]{scale_fill_viridis_b}}.}
 
-\item{col_hex_alpha}{Alpha value used to set transparency of colors of hexagons when \code{plot_type = hex}, passed to the \code{alpha} argument of \code{\link[ggplot2]{scale_fill_viridis_c}}.}
+\item{col_hex_alpha}{Alpha value used to set transparency of colors of hexagons when \code{plot_type = hex}, passed to the \code{alpha} argument of \code{\link[ggplot2]{scale_fill_viridis_b}}.}
+
+\item{col_hex_nbreaks}{Number of breaks to use when setting colors of hexagons when \code{plot_type = hex}, passed to the \code{n.breaks} argument of \code{\link[ggplot2]{scale_fill_viridis_b}}.}
 
 \item{xlab}{X-axis label}
 
 \item{ylab}{Y-axis label}
 
-\item{main}{Main plot title}
+\item{title}{Plot title}
+
+\item{subtitle}{Plot subtitle}
+
+\item{xlim}{Set range of x-axis to plot}
+
+\item{ylim}{Set range of y-axis to plot}
 }
 \value{
 Draws a plot in the active device. When \code{plot_type = hex}, the function invisibly returns the standard ggplot output object.
@@ -68,6 +80,8 @@ plot_vb(vb_out,plot_type="hex",col_hex_palette = "magma",nbins_hex = 100,col_lin
 # When plot_type="hex", you can also use standard ggplot coding to modify the plot further
 p <- plot_vb(vb_out,plot_type="hex")
 p + theme_dark() # Change the theme if you like that sort of thing.
+# Change color palette scale
+p + scale_fill_viridis_c(option = "magma"))
 }
 
 }
