@@ -4,10 +4,20 @@
 \alias{plot_lenprob}
 \title{Plot distribution of size at age (age-length key, lenprob)}
 \usage{
-plot_lenprob(spp, par_args = list(), plot_args = list())
+plot_lenprob(
+  spp,
+  dir_fig = "misc",
+  graphics_type = "pdf",
+  par_args = list(),
+  plot_args = list()
+)
 }
 \arguments{
 \item{spp}{bam output rdat object (list). This function is expecting the rdat to contain a list of lenprob matrices \code{lenprob.mats} which will be plotted separately.}
+
+\item{dir_fig}{Path to figures}
+
+\item{graphics_type}{graphics file types to plot to. Currently, the only option is \code{pdf} which will save \code{pdf} files in \code{dir_fig} with names describing what is plotted in each file. If set to any other value, graphics will just be plotted to the current plotting device.}
 
 \item{par_args}{list of arguments to pass to \code{graphics::par}}
 

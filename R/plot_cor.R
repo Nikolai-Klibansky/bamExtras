@@ -36,7 +36,7 @@ plot_cor <- function(data_cor,
   out <- list()
   plot_groups <- tolower(plot_groups) # make values case-insensitive
 
-  if(!dir.exists(dir_fig)) {
+  if(!dir.exists(dir_fig)&graphics_type=="pdf") {
     dir.create(dir_fig)
     message(paste("Created directory:",dir_fig))
   }
@@ -157,7 +157,7 @@ plot_cor <- function(data_cor,
     par(oma=c(0,0,0,0),mgp=c(1,.2,0),cex.lab=0.75,cex.axis=1,cex=1,tck=-0.01,xpd=TRUE)
     corrplot::corrplot(M_bam_cor_nondev,method="circle",type="lower",
              mar=c(0,0,2,0),main="correlations among parameters, excluding devs")
-    if(graphics_type=="pdf"){dev.off()}
+    if(graphics_type=="pdf"){on.exit(dev.off())}
 
     M_bam_cor_dev_names <- paste("M_bam_cor",dev_types,sep="_")
     for(M_name_i in M_bam_cor_dev_names){
@@ -168,7 +168,7 @@ plot_cor <- function(data_cor,
       par(oma=c(0,0,0,0),mgp=c(1,.2,0),cex.lab=0.75,cex.axis=1,cex=1,tck=-0.01,xpd=TRUE)
       corrplot::corrplot(M_i,method="circle",type="lower",
                mar=c(0,0,2,0),main=pdf_name_i)
-      if(graphics_type=="pdf"){dev.off()}
+      if(graphics_type=="pdf"){on.exit(dev.off())}
     }
   }
 
@@ -190,7 +190,7 @@ plot_cor <- function(data_cor,
          xaxt="n",yaxt="n",xlab="",ylab="")
     axis(side=4,at=pretty(value),col="red",col.axis="red")
     mtext(text="value",side = 4,line=par("mgp")[1],col="red")
-    if(graphics_type=="pdf"){dev.off()}
+    if(graphics_type=="pdf"){on.exit(dev.off())}
 
     M_bam_cor_dev_names <- paste("M_bam_cor",dev_types,sep="_")
     for(M_name_i in M_bam_cor_dev_names){
@@ -213,7 +213,7 @@ plot_cor <- function(data_cor,
            xaxt="n",yaxt="n",xlab="",ylab="")
       axis(side=4,at=pretty(value),col="red",col.axis="red")
       mtext(text="value",side = 4,line=par("mgp")[1],col="red")
-      if(graphics_type=="pdf"){dev.off()}
+      if(graphics_type=="pdf"){on.exit(dev.off())}
     }
   }
 
@@ -235,7 +235,7 @@ plot_cor <- function(data_cor,
          xaxt="n",yaxt="n",xlab="",ylab="")
     axis(side=4,at=pretty(value),col="red",col.axis="red")
     mtext(text="value",side = 4,line=par("mgp")[1],col="red")
-    if(graphics_type=="pdf"){dev.off()}
+    if(graphics_type=="pdf"){on.exit(dev.off())}
 
     M_bam_cor_dev_names <- paste("M_bam_cor",dev_types,sep="_")
     for(M_name_i in M_bam_cor_dev_names){
@@ -258,7 +258,7 @@ plot_cor <- function(data_cor,
            xaxt="n",yaxt="n",xlab="",ylab="")
       axis(side=4,at=pretty(value),col="red",col.axis="red")
       mtext(text="value",side = 4,line=par("mgp")[1],col="red")
-      if(graphics_type=="pdf"){dev.off()}
+      if(graphics_type=="pdf"){on.exit(dev.off())}
     }
   }
 
