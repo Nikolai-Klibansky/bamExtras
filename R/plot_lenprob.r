@@ -64,7 +64,7 @@ plot_lenprob <- function(spp,
                                        main=nm_lpm_i)
       plot_args <- modifyList(plot_args_default, plot_args_user)
       do.call(plot,plot_args)
-      if(graphics_type=="pdf"){on.exit(dev.off())}
+      if(graphics_type=="pdf"){dev.off()}
     }
 
   }else{
