@@ -6,7 +6,7 @@
 \usage{
 plot_MCBE(
   sim_summary = NULL,
-  dir_figs = "figs",
+  dir_fig = "figs",
   fileName = "bam",
   dir_bam_base = NULL,
   filter_MCBE_args = list(filter_info = list(gradient.max = c(0, 0.01), Fref = c(0, 5),
@@ -24,28 +24,28 @@ plot_MCBE(
 )
 }
 \arguments{
-\item{sim_summary}{Output object from summarize_MCBE}
+\item{sim_summary}{Output object from \code{\link[bamExtras]{summarize_MCBE}}}
 
-\item{dir_figs}{name of directory that will be created to store figures}
+\item{dir_fig}{name of directory that will be created to store figures}
 
-\item{fileName}{Name of BAM base files in dir_bam_base, not including file extensions.}
+\item{fileName}{Name of BAM base files in \code{dir_bam_base}, not including file extensions.}
 
 \item{dir_bam_base}{Name of directory where the bam base model is located relative to the working directory, for adding base model results to plots (optional).}
 
-\item{filter_MCBE_args}{list of arguments passed to \code{bamExtras::filter_MCBR} to filter out MCBE runs that don't meet a set of criteria. If NULL, no runs will be filtered out.}
+\item{filter_MCBE_args}{list of arguments passed to \code{\link[bamExtras]{filter_MCBE}} to filter out MCBE runs that don't meet a set of criteria. If NULL, no runs will be filtered out.}
 
-\item{tseries_plot_args}{List of arguments to pass to \code{bamExtras::plot_boot_vec} when plotting time series.}
+\item{tseries_plot_args}{List of arguments to pass to \code{\link[bamExtras]{plot_boot_vec}} when plotting time series.}
 
-\item{aseries_plot_args}{List of arguments to pass to \code{bamExtras::plot_boot_vec} when plotting age series.}
+\item{aseries_plot_args}{List of arguments to pass to \code{\link[bamExtras]{plot_boot_vec}} when plotting age series.}
 
-\item{base_tseries_args}{List of arguments to add to plotting functions (e.g. \code{points()}) that add base results to time series plots}
+\item{base_tseries_args}{List of arguments to add to plotting functions (e.g. \code{\link[graphics]{points}}) that add base results to time series plots}
 
-\item{base_aseries_args}{List of arguments to add to plotting functions (e.g. \code{points()}) that add base results to age series plots}
+\item{base_aseries_args}{List of arguments to add to plotting functions (e.g. \code{\link[graphics]{points}}) that add base results to age series plots}
 
 \item{nm_rp}{list specifying names of reference points to include in plots.}
 
-\item{plot2pdf}{If \code{plot2pdf} = TRUE, each plot will be written to a pdf
-in \code{dir_figs}. If false, figures will be plotted to the active graphic device.}
+\item{plot2pdf}{If \code{plot2pdf = TRUE}, each plot will be written to a pdf
+in \code{dir_fig}. If \code{FALSE}, figures will be plotted to the active graphic device.}
 
 \item{sc_pdf}{Optional scalars for pdf width and height. Multiplied by defaults pdf width and height. Defaults to 1 which has no effect.}
 }
@@ -59,6 +59,7 @@ run_MCBE("GrayTriggerfish", dir_bam_sim="sim_GrTr")
 # Summarize results of MCBE and assign to object
 MCBE_GrTr <- summarize_MCBE(dir_bam_sim="sim_GrTr")
 # Plot MCBE results
+plot_MCBE(smry_MCBE,dir_fig="figs_GrTr")
 }
 }
 \keyword{MCBE}

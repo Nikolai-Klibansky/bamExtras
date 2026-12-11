@@ -1,17 +1,17 @@
 #' Plot results from MCBE uncertainty analysis
 #'
-#' @param sim_summary Output object from summarize_MCBE
-#' @param dir_figs name of directory that will be created to store figures
-#' @param fileName Name of BAM base files in dir_bam_base, not including file extensions.
+#' @param sim_summary Output object from \code{\link[bamExtras]{summarize_MCBE}}
+#' @param dir_fig name of directory that will be created to store figures
+#' @param fileName Name of BAM base files in `dir_bam_base`, not including file extensions.
 #' @param dir_bam_base Name of directory where the bam base model is located relative to the working directory, for adding base model results to plots (optional).
-#' @param filter_MCBE_args list of arguments passed to \code{bamExtras::filter_MCBR} to filter out MCBE runs that don't meet a set of criteria. If NULL, no runs will be filtered out.
-#' @param tseries_plot_args List of arguments to pass to \code{bamExtras::plot_boot_vec} when plotting time series.
-#' @param aseries_plot_args List of arguments to pass to \code{bamExtras::plot_boot_vec} when plotting age series.
-#' @param base_tseries_args List of arguments to add to plotting functions (e.g. \code{points()}) that add base results to time series plots
-#' @param base_aseries_args List of arguments to add to plotting functions (e.g. \code{points()}) that add base results to age series plots
+#' @param filter_MCBE_args list of arguments passed to \code{\link[bamExtras]{filter_MCBE}} to filter out MCBE runs that don't meet a set of criteria. If NULL, no runs will be filtered out.
+#' @param tseries_plot_args List of arguments to pass to \code{\link[bamExtras]{plot_boot_vec}} when plotting time series.
+#' @param aseries_plot_args List of arguments to pass to \code{\link[bamExtras]{plot_boot_vec}} when plotting age series.
+#' @param base_tseries_args List of arguments to add to plotting functions (e.g. \code{\link[graphics]{points}}) that add base results to time series plots
+#' @param base_aseries_args List of arguments to add to plotting functions (e.g. \code{\link[graphics]{points}}) that add base results to age series plots
 #' @param nm_rp list specifying names of reference points to include in plots.
-#' @param plot2pdf If \code{plot2pdf} = TRUE, each plot will be written to a pdf
-#' in \code{dir_figs}. If false, figures will be plotted to the active graphic device.
+#' @param plot2pdf If `plot2pdf = TRUE`, each plot will be written to a pdf
+#' in `dir_fig`. If `FALSE`, figures will be plotted to the active graphic device.
 #' @param sc_pdf Optional scalars for pdf width and height. Multiplied by defaults pdf width and height. Defaults to 1 which has no effect.
 #' @keywords bam MCBE stock assessment fisheries
 #' @export
@@ -22,12 +22,13 @@
 #' # Summarize results of MCBE and assign to object
 #' MCBE_GrTr <- summarize_MCBE(dir_bam_sim="sim_GrTr")
 #' # Plot MCBE results
+#' plot_MCBE(smry_MCBE,dir_fig="figs_GrTr")
 #' }
 
 
 
 plot_MCBE <- function(sim_summary = NULL,
-                      dir_figs = "figs",
+                      dir_fig = "figs",
                       fileName     = "bam",
                       dir_bam_base = NULL,
                       filter_MCBE_args = list("filter_info"=
@@ -52,8 +53,8 @@ plot_MCBE <- function(sim_summary = NULL,
                       plot2pdf=TRUE,
                       sc_pdf=list("w"=1,"h"=1)
                       ){
-if(!dir.exists(dir_figs)){
-  dir.create(dir_figs,recursive = TRUE)
+if(!dir.exists(dir_fig)){
+  dir.create(dir_fig,recursive = TRUE)
 }
 
 # filter_MCBE_args <- modifyList(filter_MCBE_args,list("nm_rp"=nm_rp))
@@ -185,7 +186,7 @@ if(nsim>1){
     Sref_sim <- parms[,nm_Sref]
   }
 
-    if(plot2pdf){pdf(file.path(dir_figs,"Fig-MCBE-converge.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+    if(plot2pdf){pdf(file.path(dir_fig,"Fig-MCBE-converge.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
       sd.Lref <- sd.Fref <- sd.Sref <- rep(NA,nsim)
       for(i in 1:nsim)
       {
@@ -202,7 +203,7 @@ if(nsim>1){
       plot(1:nsim, sd.Sref,xlab="Number bootstrap replicates", ylab=paste0("SE(",nm_Sref,")"), type="l", lwd=2)
         if(plot2pdf){dev.off()}
 
-      if(plot2pdf){pdf(file.path(dir_figs,"lk.total.v.gradient.max.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+      if(plot2pdf){pdf(file.path(dir_fig,"lk.total.v.gradient.max.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
       par(mfrow=c(3,1),mar=c(2.5,3,0,0),oma=c(0,0,1,1.5),mgp=c(1.2,.3,0),tck=-.02)
     x <- ss$like$lk.total
     y <- ss$like$gradient.max
@@ -233,7 +234,7 @@ if(nsim>1){
     simID2 <- simID[sim_pass]
   }
 
-    if(plot2pdf){pdf(file.path(dir_figs,"gradient.max.density.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+    if(plot2pdf){pdf(file.path(dir_fig,"gradient.max.density.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
     par(mfrow=c(1,1))
     if(length(simID2)>1){
     plot_boot_density(data=ss$like[simID2,],x_name="gradient.max")
@@ -253,7 +254,7 @@ if(nsim>1){
   #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     # Plot input data
     # Landings
-    if(plot2pdf){pdf(file.path(dir_figs,"Fig-MCBE-landings.ob.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+    if(plot2pdf){pdf(file.path(dir_fig,"Fig-MCBE-landings.ob.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
 
     names_L_ob <- names(t.series)[grepl("^L.*ob$",names(t.series))]
 
@@ -269,7 +270,7 @@ if(nsim>1){
         if(plot2pdf){dev.off()}
 
     # Discards
-    if(plot2pdf){pdf(file.path(dir_figs,"Fig-MCBE-discards.ob.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+    if(plot2pdf){pdf(file.path(dir_fig,"Fig-MCBE-discards.ob.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
 
     names_D_ob <- names(t.series)[grepl("^D.*ob$",names(t.series))]
     if(length(names_D_ob)>0){
@@ -288,7 +289,7 @@ if(nsim>1){
         if(plot2pdf){dev.off()}
 
     # Indices of abundance
-    if(plot2pdf){pdf(file.path(dir_figs,"Fig-MCBE-indices.ob.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+    if(plot2pdf){pdf(file.path(dir_fig,"Fig-MCBE-indices.ob.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
 
     names_U_ob <- names(t.series)[grepl("^U.*ob$",names(t.series))]
 
@@ -313,7 +314,7 @@ if(nsim>1){
         if(plot2pdf){dev.off()}
 
     # Natural mortality
-    if(plot2pdf){pdf(file.path(dir_figs,"Fig-MCBE-naturalMortality.ob.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+    if(plot2pdf){pdf(file.path(dir_fig,"Fig-MCBE-naturalMortality.ob.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
     par(mfrow=c(2,1),mar=c(3,5,0.5,0.5),mgp=c(1.5,.3,0),cex.axis=1.5,cex.lab=1.5,tck=0.02)
     if("M.constant"%in%names(parms.2)&nsim>1){
     plot_boot_density(data=parms.2,x_name="M.constant")
@@ -340,7 +341,7 @@ if(nsim>1){
     if(plot2pdf){dev.off()}
 
   # Discard mortality
-    if(plot2pdf){pdf(file.path(dir_figs,"Fig-MCBE-discardMortality.ob.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+    if(plot2pdf){pdf(file.path(dir_fig,"Fig-MCBE-discardMortality.ob.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
     names_Dmort <- names(parms.2)[grepl("^D.mort",names(parms.2))]
     if(length(names_Dmort)>0&nsim>1){
       par(mfrow=c(length(names_Dmort),1),mar=c(3,5,0.5,0.5),mgp=c(1.5,.3,0),cex.axis=1.5,cex.lab=1.5,tck=0.02)
@@ -365,7 +366,7 @@ if(nsim>1){
     if(!nm_par%in%nm_ts2){
       message(paste(nm_par,"not found in sim_summary$t.series. Plot not drawn."))
     }else{
-    if(plot2pdf){pdf(file.path(dir_figs,"Fig-MCBE-apicalF.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+    if(plot2pdf){pdf(file.path(dir_fig,"Fig-MCBE-apicalF.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
     if(is_base){tseries_plot_args$ylim <- range(c(t.series.2[[nm_par]],t.series.b[,nm_par]),na.rm=TRUE)}
     do.call(plot_boot_vec,c(list(data=t.series.2[[nm_par]],xlab="",ylab=nm_par),tseries_plot_args))
     if(is_base){
@@ -378,7 +379,7 @@ if(nsim>1){
     if(!nm_par%in%nm_ts2){
       message(paste(nm_par,"not found in sim_summary$t.series. Plot not drawn."))
     }else{
-    if(plot2pdf){pdf(file.path(dir_figs,"Fig-MCBE-FdFmsy.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+    if(plot2pdf){pdf(file.path(dir_fig,"Fig-MCBE-FdFmsy.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
     par(mfrow=c(1,1),mar=c(2.5,2.5,0.5,0.5),mgp=c(1,.25,0),cex.axis=1,cex.lab=1,tck=0.02)
     if(is_base){tseries_plot_args$ylim <- range(c(t.series.2[[nm_par]],t.series.b[,nm_par]),na.rm=TRUE)}
     do.call(plot_boot_vec,c(list(data=t.series.2[[nm_par]],xlab="",ylab=nm_par),tseries_plot_args))
@@ -393,7 +394,7 @@ if(nsim>1){
     if(!nm_par%in%nm_ts2){
       message(paste(nm_par,"not found in sim_summary$t.series. Plot not drawn."))
     }else{
-    if(plot2pdf){pdf(file.path(dir_figs,"Fig-MCBE-N.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+    if(plot2pdf){pdf(file.path(dir_fig,"Fig-MCBE-N.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
       par(mfrow=c(1,1),mar=c(2.5,2.5,0.5,0.5),mgp=c(1,.25,0),cex.axis=1,cex.lab=1,tck=0.02)
     if(is_base){tseries_plot_args$ylim <- range(c(t.series.2[[nm_par]],t.series.b[,nm_par]),na.rm=TRUE)}
     do.call(plot_boot_vec,c(list(data=t.series.2[[nm_par]],xlab="",ylab=nm_par),tseries_plot_args))
@@ -407,7 +408,7 @@ if(nsim>1){
     if(!nm_par%in%nm_ts2){
       message(paste(nm_par,"not found in sim_summary$t.series. Plot not drawn."))
     }else{
-    if(plot2pdf){pdf(file.path(dir_figs,"Fig-MCBE-SSB.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+    if(plot2pdf){pdf(file.path(dir_fig,"Fig-MCBE-SSB.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
     par(mfrow=c(1,1),mar=c(2.5,2.5,0.5,0.5),mgp=c(1,.25,0),cex.axis=1,cex.lab=1,tck=0.02)
     if(is_base){tseries_plot_args$ylim <- range(c(t.series.2[[nm_par]],t.series.b[,nm_par]),na.rm=TRUE)}
     do.call(plot_boot_vec,c(list(data=t.series.2[[nm_par]],xlab="",ylab=nm_par),tseries_plot_args))
@@ -421,7 +422,7 @@ if(nsim>1){
     if(!nm_par%in%nm_ts2){
       message(paste(nm_par,"not found in sim_summary$t.series. Plot not drawn."))
     }else{
-    if(plot2pdf){pdf(file.path(dir_figs,"Fig-MCBE-SSBdMSST.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+    if(plot2pdf){pdf(file.path(dir_fig,"Fig-MCBE-SSBdMSST.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
     par(mfrow=c(1,1),mar=c(2.5,2.5,0.5,0.5),mgp=c(1,.25,0),cex.axis=1,cex.lab=1,tck=0.02)
     if(is_base){tseries_plot_args$ylim <- range(c(t.series.2[[nm_par]],t.series.b[,nm_par]),na.rm=TRUE)}
     do.call(plot_boot_vec,c(list(data=t.series.2[[nm_par]],xlab="",ylab=nm_par),tseries_plot_args))
@@ -437,7 +438,7 @@ if(nsim>1){
     if(!nm_par%in%nm_ts2){
       message(paste(nm_par,"not found in sim_summary$t.series. Plot not drawn."))
     }else{
-     if(plot2pdf){pdf(file.path(dir_figs,"Fig-MCBE-SSBdSSBmsy.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+     if(plot2pdf){pdf(file.path(dir_fig,"Fig-MCBE-SSBdSSBmsy.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
      par(mfrow=c(1,1),mar=c(2.5,2.5,0.5,0.5),mgp=c(1,.25,0),cex.axis=1,cex.lab=1,tck=0.02)
      if(is_base){tseries_plot_args$ylim <- range(c(t.series.2[[nm_par]],t.series.b[,nm_par]),na.rm=TRUE)}
      if(nm_par%in%names(t.series.2)){
@@ -455,7 +456,7 @@ if(nsim>1){
     if(!nm_par%in%nm_ts2){
       message(paste(nm_par,"not found in sim_summary$t.series. Plot not drawn."))
     }else{
-     if(plot2pdf){pdf(file.path(dir_figs,"Fig-MCBE-recruits.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+     if(plot2pdf){pdf(file.path(dir_fig,"Fig-MCBE-recruits.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
      par(mfrow=c(1,1),mar=c(2.5,2.5,0.5,0.5),mgp=c(1,.25,0),cex.axis=1,cex.lab=1,tck=0.02)
      if(is_base){tseries_plot_args$ylim <- range(c(t.series.2[[nm_par]],t.series.b[,nm_par]),na.rm=TRUE)}
      do.call(plot_boot_vec,c(list(data=t.series.2[[nm_par]],xlab="",ylab=nm_par),tseries_plot_args))
@@ -466,7 +467,7 @@ if(nsim>1){
     }
 
     # Benchmarks time series, two panel plot
-     if(plot2pdf){pdf(file.path(dir_figs,"Fig-MCBE-status-ts.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+     if(plot2pdf){pdf(file.path(dir_fig,"Fig-MCBE-status-ts.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
     par(mfrow=c(2,1),mar=c(3,3,1,1),mgp=c(1,.2,0),cex.lab=1,cex.axis=1,cex=1,tck=-0.02)
     nm_par <- nm_rp$t.series[["S.Sref"]]
     if(!nm_par%in%nm_ts2){
@@ -502,7 +503,7 @@ if(nsim>1){
     #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     ####     plotASeries      ####
     #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-    if(plot2pdf){pdf(file.path(dir_figs,"Fig-MCBE-length-at-age.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+    if(plot2pdf){pdf(file.path(dir_fig,"Fig-MCBE-length-at-age.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
     nm_par <- "length"
     if(nm_par%in%names(a.series.2)){
       par(mfrow=c(1,1),mar=c(3,2,1,1),mgp=c(1.2,.3,0),cex.lab=1,cex.axis=1,cex=1,tck=-0.02)
@@ -523,7 +524,7 @@ if(nsim>1){
     ##### status ####
     nmfile <- "Fig-MCBE-status.pdf"
     if(length(simID2)>1){
-      if(plot2pdf){pdf(file.path(dir_figs,nmfile),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+      if(plot2pdf){pdf(file.path(dir_fig,nmfile),width=sc_pdf$w*7,height=sc_pdf$h*7)}
       par(mfrow=c(2,1),mar=c(3,3,1,1),mgp=c(1,.2,0),cex.lab=1,cex.axis=1,cex=1,tck=-0.02)
       nm_par <- env_rp$nm_rp2[["S.Sref"]]
       if(!nm_par%in%nm_parms){
@@ -553,7 +554,7 @@ if(nsim>1){
     ##### benchmarks ####
     nmfile <- "Fig-MCBE-benchmarks.pdf"
     if(length(simID2)>1){
-      if(plot2pdf){pdf(file.path(dir_figs,nmfile),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+      if(plot2pdf){pdf(file.path(dir_fig,nmfile),width=sc_pdf$w*7,height=sc_pdf$h*7)}
       par(mfrow=c(2,2),mar=c(3,2,1,1),mgp=c(1,.2,0),cex.lab=1,cex.axis=1,cex=1,tck=-0.02)
       nm_par <- env_rp$nm_rp2[["Fref"]]
       if(!nm_par%in%nm_parms){
@@ -603,7 +604,7 @@ if(nsim>1){
     ##### stock-recruit parameters ####
     nmfile <- "Fig-MCBE-SR-parms.pdf"
     if(length(simID2)>1){
-      if(plot2pdf){pdf(file.path(dir_figs,nmfile),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+      if(plot2pdf){pdf(file.path(dir_fig,nmfile),width=sc_pdf$w*7,height=sc_pdf$h*7)}
     par(mfrow=c(2,2),mar=c(3,2,1,1),mgp=c(1.2,.3,0),tck=-0.01,lend="butt")
 
     nm_par <- c("BH.R0","R0")
@@ -659,7 +660,7 @@ if(nsim>1){
     #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     ####      plotPhase      ####
     #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-    if(plot2pdf){pdf(file.path(dir_figs,"Fig-MCBE-phase.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
+    if(plot2pdf){pdf(file.path(dir_fig,"Fig-MCBE-phase.pdf"),width=sc_pdf$w*7,height=sc_pdf$h*7)}
     par(mfrow=c(1,1),mar=c(2.5,2.5,0.5,0.5),mgp=c(1,.25,0),cex.axis=1,cex.lab=1,tck=0.02)
     nm_par_x <- env_rp$nm_rp2[["F.Fref"]]
     nm_par_y <- env_rp$nm_rp2[["S.Sref"]]
