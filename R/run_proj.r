@@ -102,6 +102,7 @@
 #' proj_RdGr <- run_proj(rdat_RedGrouper,plot=TRUE)
 #' proj_RdSn <- run_proj(rdat_RedSnapper,plot=TRUE)
 #' proj_VeSn <- run_proj(rdat_VermilionSnapper,plot=TRUE)
+#'
 #' # Some need additional arguments to run correctly
 #'
 #' proj_Cobia <- run_proj(rdat_Cobia,plot=TRUE,
