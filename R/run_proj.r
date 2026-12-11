@@ -15,9 +15,9 @@
 #' last nyb_rcn years of the base model will not be projected forward. named list
 #' @param nyp_cur  number of years to maintain current conditions before implementing management
 #' @param nyp  number of years of projection. Must be >nyp_cur
-#' @param nm_yr_p names of \code{init} objects to project forward by \code{nyp}
-#' @param F_cur current fully selected fishing mortality rate
-#' @param F_proj fully selected fishing mortality rate
+#' @param nm_yr_p names of `init` objects to project forward by `nyp`
+#' @param F_cur current fully selected fishing mortality rate, projected for `nyp_cur` years
+#' @param F_proj fully selected fishing mortality rate to implement after `nyp_cur` years. Defaults to `Fmsy` value found in `rdat$parms`
 #' @param L_cur current level of landings. (2026-01-30 NPK: Not yet implemented in run_proj but will be used to set catch in projections instead of F).
 #' @param ages   ages. numeric vector
 #' @param N_styr_proj abundance at age in styr_proj. numeric vector
@@ -103,6 +103,11 @@
 #' proj_RdSn <- run_proj(rdat_RedSnapper,plot=TRUE)
 #' proj_VeSn <- run_proj(rdat_VermilionSnapper,plot=TRUE)
 #' # Some need additional arguments to run correctly
+#'
+#' proj_Cobia <- run_proj(rdat_Cobia,plot=TRUE,
+#' project_bam = TRUE,
+#' F_proj=rdat_Cobia$parms$F40) # Need to specify F_proj to use F40
+#'
 #' proj_GrTr <- run_proj(rdat_GrayTriggerfish,
 #' nm_comp_sfx = c("a","b"),
 #' plot=TRUE,
@@ -275,7 +280,9 @@ if(!is.null(args_run_bam)){
     if(is.null(styr_proj)){styr_proj <- endyr+1}
     yp <- styr_proj:(styr_proj+nyp-1) # years of the projection period
     if(is.null(F_cur)){F_cur <- bamExtras::geomean2(t.series[yrs_L_b,"F.full"],na.rm=TRUE)}
-    if(is.null(F_proj)){F_proj <- parms$Fmsy}
+    if(is.null(F_proj)){F_proj <- parms$Fmsy;
+    message("F_proj not specified. Defaulting to parms$Fmsy")
+    }
     if(is.null(L_cur)){
       is.total.L.klb <- "total.L.klb"%in%names(t.series)
       if(!is.total.L.klb){
@@ -1483,7 +1490,7 @@ if(!is.null(args_run_bam)){
     }
     a
   })
-  U_p <- U[paste(yp),] # get the rounded version of U_p
+  U_p <- U[paste(yp),,drop=FALSE] # get the rounded version of U_p
 
   U_a <- local({
     a <- lapply(seq_along(U_a),function(i){rbind(U_a[[i]],U_a_p[[i]])})
@@ -2322,6 +2329,7 @@ out_proj <- list(
 }
 
   # cpue
+  par(mfrow=c(1,1),mar=c(3,3,1,1),mgp=c(1,0.2,0),tck=-0.01)
     matplot(as.numeric(dimnames(U)[[1]]),U,type="o",xlab="",xlim=c(styr,endyr+nyp),pch=1,ylim=range(c(0,U),na.rm=TRUE))
     # matpoints(as.numeric(rownames(U_p)),U_p,type="o",pch=1)
     legend("topleft",legend=dimnames(U)[[2]],col=1:ncol(U),lty=1:ncol(U),pch=1)

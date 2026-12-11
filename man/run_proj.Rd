@@ -85,9 +85,9 @@ last nyb_rcn years of the base model will not be projected forward. named list}
 
 \item{nm_yr_p}{names of \code{init} objects to project forward by \code{nyp}}
 
-\item{F_cur}{current fully selected fishing mortality rate}
+\item{F_cur}{current fully selected fishing mortality rate, projected for \code{nyp_cur} years}
 
-\item{F_proj}{fully selected fishing mortality rate}
+\item{F_proj}{fully selected fishing mortality rate to implement after \code{nyp_cur} years. Defaults to \code{Fmsy} value found in \code{rdat$parms}}
 
 \item{L_cur}{current level of landings. (2026-01-30 NPK: Not yet implemented in run_proj but will be used to set catch in projections instead of F).}
 
@@ -201,6 +201,11 @@ proj_RdGr <- run_proj(rdat_RedGrouper,plot=TRUE)
 proj_RdSn <- run_proj(rdat_RedSnapper,plot=TRUE)
 proj_VeSn <- run_proj(rdat_VermilionSnapper,plot=TRUE)
 # Some need additional arguments to run correctly
+
+proj_Cobia <- run_proj(rdat_Cobia,plot=TRUE,
+project_bam = TRUE,
+F_proj=rdat_Cobia$parms$F40) # Need to specify F_proj to use F40
+
 proj_GrTr <- run_proj(rdat_GrayTriggerfish,
 nm_comp_sfx = c("a","b"),
 plot=TRUE,

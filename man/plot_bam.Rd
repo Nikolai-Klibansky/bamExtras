@@ -118,6 +118,9 @@ Defaults to the \code{windows_args} argument are set internally, but can be over
 \dontrun{
 # Make plots
 plot_bam(rdat_BlackSeaBass)
+
+# Specify arguments to pass to a FishGraph function
+plot_bam(spp=rdat_Cobia,F.time.plots.args = list(F.additional = c("F.F30.ratio","F.F40.ratio")))
 }
 }
 \author{

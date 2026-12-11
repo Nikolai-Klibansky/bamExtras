@@ -6,15 +6,14 @@
 \usage{
 filter_MCBE(
   sim_summary,
-  filter_info = list(gradient.max = c(0, 0.01), Fref = c(0, 5), F.Fref = c(0, 5),
-    R.sigma.par = c(0.2, 1), R0_prob = c(0.005, 0.995), avoid_bounds = TRUE),
+  filter_info = list(),
   nm_rp = list(parms = c(Fref = "Fmsy", F.Fref = "Fend.Fmsy.mean"))
 )
 }
 \arguments{
 \item{sim_summary}{Output object from summarize_MCBE}
 
-\item{filter_info}{list of ranges used to filter out MCBE results. set to NULL to retain all results.}
+\item{filter_info}{list of ranges used to filter out MCBE results. set to NULL to retain all results. See \code{Details} for default settings.}
 }
 \value{
 This function returns a list including: 1. \code{sim_pass} is a
@@ -25,6 +24,21 @@ filtering test.
 }
 \description{
 Identify which runs should be filtered out of results of MCBE uncertainty analysis
+}
+\details{
+Additional details...\cr\cr
+Defaults to the \code{filter_info} argument are set internally, but can be overridden by user input. The internal defaults are:
+\preformatted{
+filter_info_default <- list(
+  gradient.max  = c(0,0.01),
+  Fref          = c(0,5),
+  F.Fref        = c(0,5),
+  R.sigma.par   = c(0.2,1.0),
+  R0_prob       = c(0.005,0.995),
+  avoid_bounds  = TRUE
+)
+}
+Most items in \code{filter_info} filter runs outside of the ranges provided. \code{gradient.max} filters based on \code{rdat$like$gradient.max}. \code{Fref} and \code{F.Fref} filter runs based on reference points with names specied in the \code{nm_rp} argument. \code{R.sigma.par} filters runs based on \code{rdat$parms$R.sigma.par}. \code{R0_prob} allows you to specify tail probabilities for the distribution of \code{rdat$parms$R0} used to compute quantiles while serve as limits for filtering runs based on \code{R0}. \code{avoid_bounds} is a logical parameter which filter out runs with parameters near bounds, when set to \code{TRUE}
 }
 \examples{
 \dontrun{
@@ -37,7 +51,7 @@ sim2keep <- filter_MCBE(ss_GrTr,nm_rp = list("spr.brps"=c("Fref"="F30","F.Fref"=
 }
 }
 \author{
-Kyle Shertzer, Erik Williams, and Nikolai Klibansky
+Nikolai Klibansky
 }
 \keyword{assessment}
 \keyword{bam}

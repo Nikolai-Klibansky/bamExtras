@@ -9,9 +9,7 @@ plot_MCBE(
   dir_fig = "figs",
   fileName = "bam",
   dir_bam_base = NULL,
-  filter_MCBE_args = list(filter_info = list(gradient.max = c(0, 0.01), Fref = c(0, 5),
-    F.Fref = c(0, 5), R.sigma.par = c(0.2, 1), R0_prob = c(0.005, 0.995), avoid_bounds =
-    TRUE), nm_rp = list(parms = c(Fref = "Fmsy", F.Fref = "Fend.Fmsy.mean"))),
+  filter_MCBE_args = list(),
   tseries_plot_args = list(),
   aseries_plot_args = list(),
   base_tseries_args = list(type = "o", lty = 1, lwd = 2, pch = 16, col = "black"),
@@ -54,12 +52,36 @@ Plot results from MCBE uncertainty analysis
 }
 \examples{
 \dontrun{
+### Gray triggerfish
 # Run MCBE, writing files to dir_bam_sim
-run_MCBE("GrayTriggerfish", dir_bam_sim="sim_GrTr")
+run_MCBE("GrayTriggerfish", dir_bam_base="base_GrTr", dir_bam_sim="sim_GrTr")
 # Summarize results of MCBE and assign to object
 MCBE_GrTr <- summarize_MCBE(dir_bam_sim="sim_GrTr")
 # Plot MCBE results
 plot_MCBE(smry_MCBE,dir_fig="figs_GrTr")
+
+#### Cobia
+run_MCBE(CommonName = "Cobia",
+dir_bam_base="base_Cobia", dir_bam_sim="sim_Cobia",
+nsim=31)
+
+# Summarize MCBE
+smry_MCBE <- summarize_MCBE(dir_bam_base="base_Cobia",dir_bam_sim="sim_Cobia")
+
+# Plot MCBE
+plot_MCBE(smry_MCBE,dir_fig = "MCBE/figs",
+          filter_MCBE_args=list(nm_rp = list("spr.brps" = c(Fref = "F40", F.Fref = "Fend.F40.mean"))),
+          nm_rp = list(spr.brps = c(Fref = "F40",
+                                    F.Fref = "Fend.F40.mean",
+                                    Sref = "msst.F40",
+                                    S.Sref  = "SSBend.MSSTF40",
+                                    Lref = "L.F40.klb",
+                                    Bref = "B.F40"),
+                       t.series = c(F = "F.full",
+                                    F.Fref = "F.F40.ratio",
+                                    S = "SSB",
+                                    S.Sref = "SSB.msstF40"))
+)
 }
 }
 \keyword{MCBE}

@@ -1,14 +1,29 @@
 #' Identify which runs should be filtered out of results of MCBE uncertainty analysis
 #'
 #' @param sim_summary Output object from summarize_MCBE
-#' @param filter_info list of ranges used to filter out MCBE results. set to NULL to retain all results.
+#' @param filter_info list of ranges used to filter out MCBE results. set to NULL to retain all results. See `Details` for default settings.
 #' @returns This function returns a list including: 1. \code{sim_pass} is a
 #' numeric vector indicating which simulation runs should be retained after filtering.
 #' 2. \code{test_vals} is a data frame of the values used to conduct filtering for all runs.
 #' 3. \code{test_logical} is a logical matrix indicating the results of each
 #' filtering test.
+#' @details
+#' Additional details...\cr\cr
+#' Defaults to the `filter_info` argument are set internally, but can be overridden by user input. The internal defaults are:
+#' \preformatted{
+#' filter_info_default <- list(
+#'   gradient.max  = c(0,0.01),
+#'   Fref          = c(0,5),
+#'   F.Fref        = c(0,5),
+#'   R.sigma.par   = c(0.2,1.0),
+#'   R0_prob       = c(0.005,0.995),
+#'   avoid_bounds  = TRUE
+#' )
+#' }
+#' Most items in `filter_info` filter runs outside of the ranges provided. `gradient.max` filters based on `rdat$like$gradient.max`. `Fref` and `F.Fref` filter runs based on reference points with names specied in the `nm_rp` argument. `R.sigma.par` filters runs based on `rdat$parms$R.sigma.par`. `R0_prob` allows you to specify tail probabilities for the distribution of `rdat$parms$R0` used to compute quantiles while serve as limits for filtering runs based on `R0`. `avoid_bounds` is a logical parameter which filter out runs with parameters near bounds, when set to `TRUE`
+#'
 #' @keywords bam stock assessment fisheries population dynamics
-#' @author Kyle Shertzer, Erik Williams, and Nikolai Klibansky
+#' @author Nikolai Klibansky
 #' @export
 #' @examples
 #' \dontrun{
@@ -21,15 +36,20 @@
 #' }
 
 filter_MCBE <- function(sim_summary,
-                        filter_info = list("gradient.max"  = c(0,0.01),
-                                           "Fref"          = c(0,5),
-                                           "F.Fref"        = c(0,5),
-                                           "R.sigma.par"   = c(0.2,1.0),
-                                           "R0_prob"       = c(0.005,0.995), # Not limits but probabilities used to compute limits
-                                           "avoid_bounds"  = TRUE # logical. If TRUE, filter out runs with parameters near the bounds
-                        ),
+                        filter_info = list(),
                         nm_rp = list("parms"=c("Fref"="Fmsy","F.Fref"="Fend.Fmsy.mean"))
                         ){
+  filter_info_user <- filter_info
+  filter_info_default <- list(
+                     gradient.max  = c(0,0.01),
+                     Fref          = c(0,5),
+                     F.Fref        = c(0,5),
+                     R.sigma.par   = c(0.2,1.0),
+                     R0_prob      = c(0.005,0.995),
+                     avoid_bounds  = TRUE
+  )
+  filter_info <- modifyList(filter_info_default,filter_info_user)
+
   ss <- sim_summary
   fi <- filter_info
 
