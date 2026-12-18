@@ -24,7 +24,7 @@
 #' @param overwrite_bam_base If FALSE, the files in dir_bam_base will not be overwritten if run_bam_base=TRUE
 #' @param admb_options_base Character string pasted to fileName to build \code{run_command} for the base model when running BAM with \code{shell(run_command)}
 #' (i.e. \code{run_command <- paste(fileName, admb_options)})
-#' @param run_sim If FALSE, the simulated data will be generated but won't be used in new BAM runs
+#' @param run_est If FALSE, the simulated data will be generated but won't be used in new BAM runs
 #' @param admb_options_sim ADMB code snippet used in shell script when running bam
 #' @param prompt_me Turn on/off prompts that ask for user input before deleting files.
 #' @param subset_rdat list of rdat objects to subset in different ways. For eq.series and pr.series
@@ -67,26 +67,25 @@ run_retro <- function(CommonName = NULL,
                      bam=NULL,
                      dat_file=NULL,tpl_file=NULL,cxx_file=NULL,
                      dat_obj=NULL, tpl_obj=NULL,cxx_obj=NULL,
-                     standardize=FALSE,
+                     standardize=TRUE,
                      nyr_remove=1:5,
-                     endyr_reduce_always=c("endyr","endyr_dev_rec","endyr_rec_dev","endyr_rec_phase2","endyr_rec_spr"),
+                     endyr_reduce_always=c("endyr","endyr_dev_rec","endyr_rec_dev","endyr_rec_phase2","endyr_rec_spr","endyr_proj"),
                      # parallel=TRUE, # Right now it has to be in parallel
                      ncores=NULL,
-                     ndigits=4, # number of digits to round simulated values to
+                     ndigits=4,
                      unlink_dir_bam_base=FALSE,
-                     run_bam_base=TRUE, # If FALSE, the function will look for an executable named fileName.exe in dir_bam_base and use it as the base model.
-                     # If TRUE and overwrite_bam_base=TRUE, the function will call run_bam.
-                     overwrite_bam_base=TRUE, # If FALSE, the files in dir_bam_base will not be overwritten if run_bam_base=TRUE
+                     run_bam_base=TRUE,
+                     overwrite_bam_base=TRUE,
                      admb_options_base = '-nox',
-                     run_sim=TRUE, # If FALSE, the simulated data will be generated but won't be used in new BAM runs
+                     run_est=TRUE,
                      admb_options_sim = '-est -nox',
                      prompt_me=FALSE, # Turn on/off prompts that ask for user input before deleting files.
                      subset_rdat=list("eq.series"=101,"pr.series"=101,"t.series"=styr:endyr),
-                     random_seed=12345,
-                     admb2r_obj = admb2r.cpp,
-                     cleanup = list(del=c("*.r0*","*.p0*","*.b0*","*.log","*.rpt","*.obj",
-                               "*.htp","*.eva","*.bar","*.tds","*.o","tmp_admb",
-                               "variance","*.dep","*.hes","*.tmp"))
+                     random_seed=12345#,
+                     # admb2r_obj = admb2r.cpp,
+                     # cleanup = list(del=c("*.r0*","*.p0*","*.b0*","*.log","*.rpt","*.obj",
+                     #           "*.htp","*.eva","*.bar","*.tds","*.o","tmp_admb",
+                     #           "variance","*.dep","*.hes","*.tmp"))
 ){
 ######################
   # library(doParallel)
@@ -163,7 +162,7 @@ run_retro <- function(CommonName = NULL,
   nm_sim <- names(endyr_sim)
   nsim <- length(nm_sim)
 
-  inits <- list()
+  sim_data_out <- list()
 
   # Run bam base
   if(run_bam_base){
@@ -178,7 +177,7 @@ run_retro <- function(CommonName = NULL,
         spp <- dget(file.path(dir_bam_base,paste0(fileName,".rdat")))
       }
     }else{
-      dir.create(dir_bam_base)
+      dir.create(dir_bam_base,recursive = TRUE)
       spp <- run_bam(bam=bam, dir_bam = dir_bam_base, unlink_dir_bam=unlink_dir_bam_base,admb_options=admb_options_base,
                      subset_rdat = subset_rdat)
 
@@ -225,7 +224,7 @@ run_retro <- function(CommonName = NULL,
     # styr values
     # (few styr values will be affected other than styr_regs which is used in the projection code)
     init_styr_i <- lapply(init_styr,function(x){
-      if(as.numeric(x)>endyr_i){
+      if(as.numeric(x)>endyr_i){ # if the value of styr_i is greater than endyr_i, reduce it by nyr_remove_i
         paste(as.numeric(x)-nyr_remove_i)
       }else{
         paste(x)
@@ -237,21 +236,23 @@ run_retro <- function(CommonName = NULL,
       x <- init_endyr[j]
       xd <- as.numeric(x)-as.numeric(endyr_i)
       # Always reduce variables in endyr_reduce_always by nyr_remove_i
-      #if(grepl("^endyr$|^endyr_rec_(?!.*(phase1))|endyr_proj",names(init_endyr[j]),perl=TRUE)){
-       if(names(init_endyr[j])%in%endyr_reduce_always){
-       paste(as.numeric(x)-nyr_remove_i) # Reduce it by nyr_remove_i
+      if(names(init_endyr[j])%in%endyr_reduce_always){
+        paste(as.numeric(x)-nyr_remove_i) # Reduce it by nyr_remove_i
         # or if the current _endyr value is greater than the new endyr_i..
-        }else if(as.numeric(x)>endyr_i){
-          as.character(as.numeric(endyr_i)) # Set it equal to endyr_i
-        }else{
+      }else if(as.numeric(x)>endyr_i){
+        as.character(as.numeric(endyr_i)) # Set it equal to endyr_i
+      }else{
         paste(x)
-        }
+      }
     }),
     names(init_endyr))
 
-      # # Make sure endyr_rec values aren't larger than endyr_rec_dev
-      # init_endyr_i[grepl("endyr_rec",names(init_endyr_i))] <-
-      #   lapply(init_endyr_i[grepl("endyr_rec",names(init_endyr_i))],function(x){paste(min(init_endyr_i$endyr_rec_dev,as.numeric(x)))})
+    # Check to see that endyr_proj was modified correctly
+    if("endyr_proj"%in%names(init_endyr_i)){
+      if(!as.numeric(init_endyr_i$endyr_proj)>as.numeric(init_endyr_i$endyr)){
+        warning("endyr_proj is not greater than endyr. BAM will produce an error attempting to run get_projection.")
+      }
+    }
 
     # yrs values
     init_yrs_i <- lapply(init_yrs,function(x){
@@ -340,12 +341,12 @@ run_retro <- function(CommonName = NULL,
     init_i[names(init_nsamp_i)] <- init_nsamp_i
     init_i[names(init_nfish_i)] <- init_nfish_i
 
-    inits[[i]] <- init_i
+    sim_data_out[[i]] <- init_i
   }
-  names(inits) <- names(endyr_sim)
+  names(sim_data_out) <- nm_sim
 
 
-  if(run_sim){
+  if(run_est){
     if(dir.exists(dir_bam_sim)){
       if(prompt_me){
         delete_files <- readline(prompt=paste0(paste("The folder",paste0("'",dir_bam_sim,"'"),"already exists. "),"Are you sure you want to delete all files in ",dir_bam_sim,"? (Enter TRUE or FALSE)"))
@@ -367,149 +368,127 @@ run_retro <- function(CommonName = NULL,
         message(paste("If you do not want to delete the contents of ",dir_bam_sim,", please specify a new value of dir_bam_sim and rerun."))
       }
     }else{
-      dir.create(dir_bam_sim)
+      dir.create(dir_bam_sim,recursive = TRUE)
       message(paste("Created the folder",paste0("'",dir_bam_sim,"'.")))
     }
 
-    message(paste("Running retrospective analysis for", nsim,"sims in parallel on",ncores,"cores at",Sys.time()))
+    message(paste("Running retrospective analysis for", nsim,"sims in parallel on",ncores,"cores at",
+                  format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
 
+    sim_out <- foreach::foreach(i=1:nsim,
+                                .packages=c("bamExtras")
+    ) %dopar% {
+      nm_sim_i <- nm_sim[i]
 
-  sim_out <- foreach(i=1:nsim,
-          #, .export = ls()[grepl("xboot.obs",ls())] # Pass additional objects to foreach
-          .packages=c("bamExtras")
-  ) %dopar% {
-    nm_sim_i <- nm_sim[i]
-    init_i <- inits[[nm_sim_i]]
+      init_i <- sim_data_out[[nm_sim_i]]
 
-    #%% Incorporate changes to init_i back into BAM dat %%#
-    bam_i <- bam2r(
-      dat_obj = dat,
-      tpl_obj = tpl,
-      cxx_obj = cxx,
-      init = init_i)
+      #%% Incorporate changes to init_i back into BAM dat %%#
+      bam_i <- bam2r(
+        dat_obj = dat,
+        tpl_obj = tpl,
+        cxx_obj = cxx,
+        init = init_i)
 
-    #%%  File management stuff
-    sim_dir_i <- paste0("sim_",nm_sim_i)
-    dir.create(sim_dir_i)
-    setwd(sim_dir_i)
+      #%%  File management stuff
+      sim_dir_i <- paste0("sim_",nm_sim_i)
+      dir.create(sim_dir_i)
+      setwd(sim_dir_i)
 
-    # fileName_exe_base <- paste0(fileName,".exe")
-    #
-    fileName_i <- paste0(nm_sim_i,'-',fileName)
-    fileName_dat_i <- paste0(fileName_i,".dat") # Name of dat file for i
-    fileName_rdat_i <- paste0(fileName_i,".rdat") # Name of rdat file for i
-    # fileName_exe_i <- paste(nm_sim_i,'-',fileName,'.exe',sep="") # Name of exe file for i
-    fileName_par_i <- paste0(fileName_i,".par") # Name of par file for i
-    #
-    # # Copy executable to directory for sim i
-    # file.copy(file.path("..",dir_bam_base,fileName_exe_base), fileName_exe_i, overwrite=TRUE)
-    #
-    # # Rewrite dat file incorporating modified data
-    # writeLines(text=bam_i$tpl, con=gsub("dat$","tpl",fileName_dat_i))
-    # writeLines(text=bam_i$dat, con=fileName_dat_i)
-    #
-    # #######Run bam for sim_i
-    # shell(paste(fileName_exe_i, admb_options_sim, fileName_dat_i, sep=" "))
-    subset_rdat_i <- local({
-      a <- subset_rdat
-      styr_i <- as.numeric(bam_i$init$styr)
-      endyr_i <- as.numeric(bam_i$init$endyr)
-      a$t.series <- styr_i:endyr_i
-      a
-    })
+      fileName_exe_base <- paste0(fileName,".exe")
+      fileName_sim_i <- paste0(nm_sim_i,"-",fileName)
 
-    bamout_i <- run_bam(bam=bam_i, fileName=fileName_i,admb_options=admb_options_sim,
-                        standardize = FALSE, unlink_dir_bam=FALSE,
-                        subset_rdat=subset_rdat_i)
+      fileName_dat_i  <- paste0(fileName_sim_i,".dat")  # Name of dat file for i
+      fileName_rdat_i <- paste0(fileName_sim_i,".rdat") # Name of rdat file for i
+      fileName_par_i  <- paste0(fileName_sim_i,".par")  # Name of par file for i
 
-    par_i <- readLines(file.path(fileName_i,paste0(fileName_i,".par")))
-    lk_total_i <- gsub("^.*Objective function value = (.*)  Maximum.*$","\\1",par_i[1])
-    grad_max_i <- gsub("^.*component = ","\\1",par_i[1])
+      subset_rdat_i <- local({
+        a <- subset_rdat
+        styr_i <- as.numeric(bam_i$init$styr)
+        endyr_i <- as.numeric(bam_i$init$endyr)
+        a$t.series <- styr_i:endyr_i
+        a
+      })
 
-    if(is.finite(as.numeric(lk_total_i))){ # If the total likelihood of the model was a numeric result
-      rdat_i <- bamout_i$rdat
+      # #######Run bam for sim_i
+      dir_bam_i <- "bam"
+      bamout_i <- run_bam(
+        bam=bam_i,
+        fileName=fileName_sim_i,
+        dir_bam = dir_bam_i,
+        admb_options=admb_options_sim,
+        dat_obj=bam_i$dat,
+        # exe_file=file.path("..",dir_bam_base,fileName_exe_base),
+        standardize = FALSE,
+        unlink_dir_bam=FALSE,
+        subset_rdat=subset_rdat_i
+      )
 
-      # Collect the most important values from rdat
-      parms_i <- unlist(rdat_i$parms)
-      # styr_base <- styr
-      # endyr_base <- endyr
-      # styr <- parms_i[["styr"]] # Temporarily set for filtering t.series
-      # endyr <- parms_i[["endyr"]]
+      par_i <- bamout_i$par
+      lk_total_i <- bamout_i$admb$lk_total
+      grad_max_i <- bamout_i$admb$grad_max
+      error_code_run_i <- bamout_i$admb$error_code_run
 
-      parm.cons.result_i <- unlist(lapply(rdat_i$parm.cons,function(x){x[8]}))
-      like_i <- rdat_i$like
-      sdnr_i <- rdat_i$sdnr
-      vals_i <- c(parms_i[!names(parms_i)%in%names(parm.cons.result_i)],
-                  parm.cons.result_i,
-                  like_i,
-                  sdnr_i)
+      nm_files_i <- list.files(dir_bam_i)
+      is_rdat_file_i <- fileName_rdat_i%in%nm_files_i
 
+      if(is_rdat_file_i&is.finite(as.numeric(lk_total_i))&is.finite(as.numeric(grad_max_i))&error_code_run_i==0){
+        rdat_i <- dget(file=file.path(dir_bam_i,fileName_rdat_i))
+        # Collect the most important values from rdat
+        parms_i <- unlist(rdat_i$parms)
 
-
-      # # Subset rdat_i to decrease size on disk
-      # for(nm_k in names(subset_rdat)){
-      #   if(!is.null(subset_rdat[[nm_k]])){ # won't subset anything if the value of nm_k is NULL
-      #     k <- rdat_i[[nm_k]]
-      #     if(nm_k%in%c("eq.series","pr.series")){
-      #       rdat_i[[nm_k]] <- k[seq(1,nrow(k),length=subset_rdat[[nm_k]]),,drop=FALSE]
-      #     }else if(nm_k=="t.series"){
-      #       rdat_i[[nm_k]] <- k[paste(subset_rdat[[nm_k]]),]
-      #     }else{
-      #       message(paste("no subsetting method is currently specified for",nm_k,"so no change was made"))
-      #     }
-      #   }
-      # }
-      # # Set back to base values
-      # styr <- styr_base
-      # endyr <- endyr_base
-      #
-      # # Save file over previous
-      # dput(x=rdat_i,file=fileName_rdat_i)
-      file_to <- file.path("..",dir_bam_sim)
-    }else{
-      rdat_i <- rdat_base
-      # Collect the most important values from rdat_i
-      parms_i <- unlist(rdat_i$parms)
-      parm.cons.result_i <- unlist(lapply(rdat_i$parm.cons,function(x){x[8]}))
-      like_i <- rdat_i$like
-      sdnr_i <- rdat_i$sdnr
-      vals_i <- c(parms_i[!names(parms_i)%in%names(parm.cons.result_i)],
-                  parm.cons.result_i,
-                  like_i,
-                  sdnr_i)*NA
-      file_to <- file.path("..",dir_bam_sim_fail)
-      if(!dir.exists(file_to)){
-        dir.create(file_to)
+        parm.cons.result_i <- unlist(lapply(rdat_i$parm.cons,function(x){x[8]}))
+        like_i <- rdat_i$like
+        sdnr_i <- rdat_i$sdnr
+        vals_i <- c(parms_i[!names(parms_i)%in%names(parm.cons.result_i)],
+                    parm.cons.result_i,
+                    like_i,
+                    sdnr_i)
+        file_to <- file.path("..",dir_bam_sim)
+      }else{
+        rdat_i <- rdat_base
+        # Collect the most important values from rdat_i
+        parms_i <- unlist(rdat_i$parms)
+        parm.cons.result_i <- unlist(lapply(rdat_i$parm.cons,function(x){x[8]}))
+        like_i <- rdat_i$like
+        sdnr_i <- rdat_i$sdnr
+        vals_i <- c(parms_i[!names(parms_i)%in%names(parm.cons.result_i)],
+                    parm.cons.result_i,
+                    like_i,
+                    sdnr_i)*NA
+        file_to <- file.path("..",dir_bam_sim_fail)
+        if(!dir.exists(file_to)){
+          dir.create(file_to)
+        }
       }
-    }
 
-    ########## Copy data files to folder
-    file.copy(from=file.path(fileName_i,c(fileName_dat_i,fileName_rdat_i)),
-              to=file_to,
-              overwrite = TRUE)
+      ########## Copy data files to folder
+      file.copy(from=file.path(dir_bam_i,c(fileName_dat_i,fileName_rdat_i)),
+                to=file_to,
+                overwrite = TRUE)
 
-    #######Remove individual processing folders
-    setwd(wd)
-    unlink(sim_dir_i, recursive=T)
+      #######Remove individual processing folders
+      setwd(wd)
+      unlink(sim_dir_i, recursive=T,force=TRUE)
 
-    return(c(setNames(c(lk_total_i,grad_max_i),c("lk_total","grad_max")),vals_i))
-  } #end retrospective analysis foreach loop
+      return(c(setNames(c(lk_total_i,grad_max_i),c("lk_total","grad_max")),vals_i))
+    } #end retrospective analysis foreach loop
 
 
   message(paste("Finished running retrospective analysis for", nsim,"sims in parallel on",ncores,"cores at",Sys.time()))
 
   sim_out <- apply(do.call(rbind,sim_out),2,as.numeric)
-  sim_out <- cbind("sim"=nm_sim,as.data.frame(sim_out)
-                   # ,"Linf"=sim_Linf,"K"=sim_K, "t0"=sim_t0, "M"=sim_M, "Mage_scale"=sim_Masc,
-                   #  "steep"=sim_steep,"rec_sigma"=sim_rec_sigma
-                   )
+  sim_out <- cbind("sim"=nm_sim,as.data.frame(sim_out))
 
   write.csv(x=sim_out,file=file.path(dir_bam_sim,"retro_results.csv"),row.names = FALSE)
-  } # end if(run_sim)
+  out <- sim_out
+}else{
+  out <- sim_data_out
+} # end if(run_est)
+
 
   ## parallel shut down
   parallel::stopCluster(cl)
 
   ### Return stuff
-  invisible(sim_out)
+  invisible(out)
 }

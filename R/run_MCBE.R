@@ -183,12 +183,6 @@ run_MCBE <- function(CommonName = NULL,
                      prompt_me=FALSE,
                      subset_rdat=list("eq.series"=101,"pr.series"=101,"t.series"="styr:endyr"),
                      random_seed=NULL
-
-
-                     # admb2r_obj = admb2r.cpp,
-                     # cleanup = list(del=c("*.r0*","*.p0*","*.b0*","*.log","*.rpt","*.obj",
-                     #           "*.htp","*.eva","*.bar","*.tds","*.o","tmp_admb",
-                     #           "variance","*.dep","*.hes","*.tmp"))
 ){
   #######################
   # library(doParallel)
@@ -269,7 +263,7 @@ run_MCBE <- function(CommonName = NULL,
         rdat_base <- dget(file.path(dir_bam_base,nm_rdat_base))
       }
     }else{
-      dir.create(dir_bam_base)
+      dir.create(dir_bam_base,recursive = TRUE)
       rdat_base <- run_bam(bam=bam, dir_bam = dir_bam_base, unlink_dir_bam=unlink_dir_bam_base,admb_options=admb_options_base)$rdat
 
     }
@@ -1119,7 +1113,7 @@ run_MCBE <- function(CommonName = NULL,
   ###########################
   ## Build list of init objects for all sim
 
-  sim_out <- foreach::foreach(i=1:nsim,
+  sim_data_out <- foreach::foreach(i=1:nsim,
                      #, .export = ls()[grepl("xboot.obs",ls())] # Pass additional objects to foreach
                      .packages=c("bamExtras")
   ) %dopar% {
@@ -1270,12 +1264,12 @@ run_MCBE <- function(CommonName = NULL,
     }
   invisible(out_i)
 }
-names(sim_out) <- nm_sim
+names(sim_data_out) <- nm_sim
 
   ############################
   ## Run the bam base model to build the executable and establish a reference?
   #%%%%%%%%%%%%%%%%%%%%%
-  #### Run MCBE (maybe this should be a separate function?) ####
+  #### Run MCBE ####
   #%%%%%%%%%%%%%%%%%%%%%
   if(run_est){
     if(dir.exists(dir_bam_sim)){
@@ -1300,20 +1294,19 @@ names(sim_out) <- nm_sim
         message(paste("If you do not want to delete the contents of ",dir_bam_sim,", please specify a new value of dir_bam_sim and rerun."))
       }
     }else{
-      dir.create(dir_bam_sim)
+      dir.create(dir_bam_sim,recursive=TRUE)
       message(paste("Created the folder",paste0("'",dir_bam_sim,"'.")))
     }
 
     message(paste("Running MCBE for", nsim,"sims in parallel on",ncores,"cores at",
                   format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
 
-    est_out <- foreach::foreach(i=1:nsim,
-                        #, .export = ls()[grepl("xboot.obs",ls())] # Pass additional objects to foreach
-                        .packages=c("bamExtras")
+    sim_out <- foreach::foreach(i=1:nsim,
+                                .packages=c("bamExtras")
     ) %dopar% {
       nm_sim_i <- nm_sim[i]
 
-      init_i <- sim_out[[i]] # Copy init from base for each bootstrap run, to initialize
+      init_i <- sim_data_out[[nm_sim_i]]
 
       #%% Incorporate changes to init_i back into BAM dat %%#
       bam_i <- bam2r(
@@ -1332,17 +1325,9 @@ names(sim_out) <- nm_sim
 
       fileName_dat_i  <- paste0(fileName_sim_i,".dat")  # Name of dat file for i
       fileName_rdat_i <- paste0(fileName_sim_i,".rdat") # Name of rdat file for i
-      fileName_exe_i  <- paste0(fileName_sim_i,".exe")  # Name of exe file for i
       fileName_par_i  <- paste0(fileName_sim_i,".par")  # Name of par file for i
 
-      # # Copy executable to directory for sim i
-      # file.copy(file.path("..",dir_bam_base,fileName_exe_base), fileName_exe_i, overwrite=TRUE)
-      #
-      # # Rewrite dat file incorporating modified data
-      # writeLines(text=bam_i$dat, con=fileName_dat_i)
-      #
       # #######Run bam for sim_i
-      # code_i <- shell(paste(fileName_exe_i, admb_options_sim, fileName_dat_i, sep=" "))
       dir_bam_i <- "bam"
       bamout_i <- run_bam(
         fileName=fileName_sim_i,
@@ -1350,22 +1335,21 @@ names(sim_out) <- nm_sim
         admb_options = admb_options_sim,
         dat_obj=bam_i$dat,
         exe_file=file.path("..",dir_bam_base,fileName_exe_base),
-        return_obj = NULL,
         subset_rdat=subset_rdat,
         unlink_dir_bam=FALSE
-        )
-
+      )
 
       par_i <- bamout_i$par
       lk_total_i <- bamout_i$admb$lk_total
       grad_max_i <- bamout_i$admb$grad_max
       error_code_run_i <- bamout_i$admb$error_code_run
 
-      nm_files <- list.files(dir_bam_i)
-      is_rdat_file <- fileName_rdat_i%in%nm_files
+      nm_files_i <- list.files(dir_bam_i)
+      is_rdat_file_i <- fileName_rdat_i%in%nm_files_i
 
-      if(is_rdat_file&is.finite(as.numeric(lk_total_i))&is.finite(as.numeric(grad_max_i))&error_code_run_i==0){
+      if(is_rdat_file_i&is.finite(as.numeric(lk_total_i))&is.finite(as.numeric(grad_max_i))&error_code_run_i==0){
         rdat_i <- dget(file=file.path(dir_bam_i,fileName_rdat_i))
+
         # Collect the most important values from rdat
         parms_i <- unlist(rdat_i$parms)
         # Add values from par.sim to parms, unless there is already a parameter with the same name in parms
@@ -1380,22 +1364,6 @@ names(sim_out) <- nm_sim
                     parm.cons.result_i,
                     like_i,
                     sdnr_i)
-
-        # # Subset rdat to decrease size on disk
-        # for(nm_k in names(subset_rdat)){
-        #   if(!is.null(subset_rdat[[nm_k]])){ # won't subset anything if the value of nm_k is NULL
-        #     k <- rdat_i[[nm_k]]
-        #     if(nm_k%in%c("eq.series","pr.series")){
-        #       rdat[[nm_k]] <- k[seq(1,nrow(k),length=subset_rdat[[nm_k]]),,drop=FALSE]
-        #     }else if(nm_k=="t.series"){
-        #       rdat[[nm_k]] <- k[paste(subset_rdat[[nm_k]]),]
-        #     }else{
-        #       message(paste("no subsetting method is currently specified for",nm_k,"so no change was made"))
-        #     }
-        #   }
-        # }
-        # Save file over previous
-        # dput(x=rdat_i,file=fileName_rdat_i)
         file_to <- file.path("..",dir_bam_sim)
       }else{
         rdat_i <- rdat_base
@@ -1430,11 +1398,11 @@ names(sim_out) <- nm_sim
     message(paste("Finished running MCBE for", nsim,"sims in parallel on",ncores,"cores at",
                   format(Sys.time(), "%Y-%m-%d %H:%M:%S")))
 
-    est_out <- apply(do.call(rbind,est_out),2,as.numeric)
-    est_out <- cbind("sim"=nm_sim,as.data.frame(est_out)
+    sim_out <- apply(do.call(rbind,sim_out),2,as.numeric)
+    sim_out <- cbind("sim"=nm_sim,as.data.frame(sim_out)
                       )
 
-    write.csv(x=est_out,file=file.path(dir_bam_sim,"MCBE_results.csv"),row.names = FALSE)
+    write.csv(x=sim_out,file=file.path(dir_bam_sim,"MCBE_results.csv"),row.names = FALSE)
 
     if(unlink_dir_bam_sim){
       # delete a directory -- must add recursive = TRUE
@@ -1442,10 +1410,10 @@ names(sim_out) <- nm_sim
     }
 
     ### Return stuff
-    out <- est_out
+    out <- sim_out
 
   }else{
-    out <- sim_out
+    out <- sim_data_out
   } # end if(run_est)
 
   ## parallel shut down

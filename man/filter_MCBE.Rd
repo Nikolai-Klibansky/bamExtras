@@ -11,23 +11,25 @@ filter_MCBE(
 )
 }
 \arguments{
-\item{sim_summary}{Output object from summarize_MCBE}
+\item{sim_summary}{Output object from  \code{\link[bamExtras]{summarize_MCBE}}}
 
-\item{filter_info}{list of ranges used to filter out MCBE results. set to NULL to retain all results. See \code{Details} for default settings.}
+\item{filter_info}{list of ranges used to filter out MCBE results. Set to \code{NULL} to retain all results. See \code{Details} for default settings.}
 }
 \value{
-This function returns a list including: 1. \code{sim_pass} is a
-numeric vector indicating which simulation runs should be retained after filtering.
-2. \code{test_vals} is a data frame of the values used to conduct filtering for all runs.
-3. \code{test_logical} is a logical matrix indicating the results of each
+This function returns a list including:
+\enumerate{
+\item \code{sim_pass} is a numeric vector indicating which simulation runs should be retained after filtering.
+\item \code{test_vals} is a data frame of the values used to conduct filtering for all runs.
+\item \code{test_logical} is a logical matrix indicating the results of each
 filtering test.
+}
 }
 \description{
 Identify which runs should be filtered out of results of MCBE uncertainty analysis
 }
 \details{
 Additional details...\cr\cr
-Defaults to the \code{filter_info} argument are set internally, but can be overridden by user input. The internal defaults are:
+Defaults to the \code{filter_info} argument are set internally, but can be overridden by user input. Changing ranges for individual variables will only override defaults for that variable. For example if the user specifies \code{filter_info = list(gradient.max=c(0,0.0001))}, only the default setting for filtering \code{gradient.max} will be changed. The internal defaults are:
 \preformatted{
 filter_info_default <- list(
   gradient.max  = c(0,0.01),

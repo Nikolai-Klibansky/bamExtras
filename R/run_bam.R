@@ -42,7 +42,7 @@
 #' `lk_total` (total likelihood), `grad_max` (maximum gradient), and
 #' `file_names` (list of file names in `dir_bam` after running
 #' \code{\link[base]{shell}}).
-#' Character vector. If NULL, all objects are returned.
+#' Character vector. If `NULL` or `"all"`, all objects are returned.
 #' @keywords bam stock assessment fisheries
 #' @returns See `return_obj`
 #' @export

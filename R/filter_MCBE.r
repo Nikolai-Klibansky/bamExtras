@@ -1,15 +1,15 @@
 #' Identify which runs should be filtered out of results of MCBE uncertainty analysis
 #'
-#' @param sim_summary Output object from summarize_MCBE
-#' @param filter_info list of ranges used to filter out MCBE results. set to NULL to retain all results. See `Details` for default settings.
-#' @returns This function returns a list including: 1. \code{sim_pass} is a
-#' numeric vector indicating which simulation runs should be retained after filtering.
-#' 2. \code{test_vals} is a data frame of the values used to conduct filtering for all runs.
-#' 3. \code{test_logical} is a logical matrix indicating the results of each
+#' @param sim_summary Output object from  \code{\link[bamExtras]{summarize_MCBE}}
+#' @param filter_info list of ranges used to filter out MCBE results. Set to `NULL` to retain all results. See `Details` for default settings.
+#' @returns This function returns a list including:
+#' 1. `sim_pass` is a numeric vector indicating which simulation runs should be retained after filtering.
+#' 2. `test_vals` is a data frame of the values used to conduct filtering for all runs.
+#' 3. `test_logical` is a logical matrix indicating the results of each
 #' filtering test.
 #' @details
 #' Additional details...\cr\cr
-#' Defaults to the `filter_info` argument are set internally, but can be overridden by user input. The internal defaults are:
+#' Defaults to the `filter_info` argument are set internally, but can be overridden by user input. Changing ranges for individual variables will only override defaults for that variable. For example if the user specifies `filter_info = list(gradient.max=c(0,0.0001))`, only the default setting for filtering `gradient.max` will be changed. The internal defaults are:
 #' \preformatted{
 #' filter_info_default <- list(
 #'   gradient.max  = c(0,0.01),
@@ -40,15 +40,20 @@ filter_MCBE <- function(sim_summary,
                         nm_rp = list("parms"=c("Fref"="Fmsy","F.Fref"="Fend.Fmsy.mean"))
                         ){
   filter_info_user <- filter_info
-  filter_info_default <- list(
-                     gradient.max  = c(0,0.01),
-                     Fref          = c(0,5),
-                     F.Fref        = c(0,5),
-                     R.sigma.par   = c(0.2,1.0),
-                     R0_prob      = c(0.005,0.995),
-                     avoid_bounds  = TRUE
-  )
-  filter_info <- modifyList(filter_info_default,filter_info_user)
+
+  if(is.null(filter_info_user)){
+    filter_info <- list()
+  }else{
+    filter_info_default <- list(
+      gradient.max  = c(0,0.01),
+      Fref          = c(0,5),
+      F.Fref        = c(0,5),
+      R.sigma.par   = c(0.2,1.0),
+      R0_prob      = c(0.005,0.995),
+      avoid_bounds  = TRUE
+    )
+    filter_info <- modifyList(filter_info_default,filter_info_user)
+  }
 
   ss <- sim_summary
   fi <- filter_info
@@ -89,7 +94,7 @@ filter_MCBE <- function(sim_summary,
   nm_fi <- names(fi)
 
   # Compute R0 limits from R0_prob
-  R0_lim <- c(0,1)
+  # R0_lim <- c(0,1)
   if("R0_prob"%in%nm_fi){
     R0_lim <- as.numeric(quantile(R0, probs=c(fi$R0_prob[1],fi$R0_prob[2])))
     fi$R0 <- R0_lim
@@ -106,7 +111,7 @@ filter_MCBE <- function(sim_summary,
        xi_lim <- fi[[nm_i]]
        xi_obs <- get(nm_i)
       if(length(xi_lim)!=2){warning(paste("filtering criteria for",nm_i,"must be a numeric vector of length 2."))}
-       mt_pass[,nm_i] <- (xi_obs>xi_lim[1] & xi_obs<xi_lim[2])
+       mt_pass[,nm_i] <- (xi_obs>=xi_lim[1] & xi_obs<=xi_lim[2])
        mt_vals[,nm_i] <- xi_obs
     }
   }

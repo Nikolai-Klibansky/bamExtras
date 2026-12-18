@@ -10,7 +10,7 @@ summarize_MCBE(
   fileName = "bam",
   nm_model = "",
   obj_collect = c("info", "parms", "like", "spr.brps", "mse", "a.series", "t.series",
-    "parm.cons", "N.age", "Z.age", "sel.age"),
+    "parm.cons", "N.age", "N.age.mdyr", "N.age.spawn", "Z.age", "sel.age"),
   obj_labels = list(parm.cons = c("init", "lower", "upper", "phase", "prior_mean",
     "prior_var", "prior_pdf", "result")),
   nm_Fref = c("F40", "Fref"),
@@ -45,7 +45,7 @@ This list can be passed to \code{plot_MCBE} to make a variety of useful plots
 Summarize results from MCBE uncertainty analysis
 }
 \details{
-This function also runs the \code{bamExtras::check_bounds} function
+This function also runs the \code{\link[bamExtras]{check_bounds}} function
 on the rdat for each simulation and adds the logical value \code{nearbound} to
 the \code{rdat$parms} indicating if any parameters were near the bounds.
 }

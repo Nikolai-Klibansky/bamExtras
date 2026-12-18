@@ -16,24 +16,21 @@ run_retro(
   dat_obj = NULL,
   tpl_obj = NULL,
   cxx_obj = NULL,
-  standardize = FALSE,
+  standardize = TRUE,
   nyr_remove = 1:5,
   endyr_reduce_always = c("endyr", "endyr_dev_rec", "endyr_rec_dev", "endyr_rec_phase2",
-    "endyr_rec_spr"),
+    "endyr_rec_spr", "endyr_proj"),
   ncores = NULL,
   ndigits = 4,
   unlink_dir_bam_base = FALSE,
   run_bam_base = TRUE,
   overwrite_bam_base = TRUE,
   admb_options_base = "-nox",
-  run_sim = TRUE,
+  run_est = TRUE,
   admb_options_sim = "-est -nox",
   prompt_me = FALSE,
   subset_rdat = list(eq.series = 101, pr.series = 101, t.series = styr:endyr),
-  random_seed = 12345,
-  admb2r_obj = admb2r.cpp,
-  cleanup = list(del = c("*.r0*", "*.p0*", "*.b0*", "*.log", "*.rpt", "*.obj", "*.htp",
-    "*.eva", "*.bar", "*.tds", "*.o", "tmp_admb", "variance", "*.dep", "*.hes", "*.tmp"))
+  random_seed = 12345
 )
 }
 \arguments{
@@ -80,7 +77,7 @@ endyr variables will only be reduced if they are greater than the terminal year 
 \item{admb_options_base}{Character string pasted to fileName to build \code{run_command} for the base model when running BAM with \code{shell(run_command)}
 (i.e. \code{run_command <- paste(fileName, admb_options)})}
 
-\item{run_sim}{If FALSE, the simulated data will be generated but won't be used in new BAM runs}
+\item{run_est}{If FALSE, the simulated data will be generated but won't be used in new BAM runs}
 
 \item{admb_options_sim}{ADMB code snippet used in shell script when running bam}
 

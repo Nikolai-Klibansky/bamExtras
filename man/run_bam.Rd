@@ -84,7 +84,7 @@ also include \code{admb} which returns a list of basic run results including
 \code{lk_total} (total likelihood), \code{grad_max} (maximum gradient), and
 \code{file_names} (list of file names in \code{dir_bam} after running
 \code{\link[base]{shell}}).
-Character vector. If NULL, all objects are returned.}
+Character vector. If \code{NULL} or \code{"all"}, all objects are returned.}
 }
 \value{
 See \code{return_obj}
